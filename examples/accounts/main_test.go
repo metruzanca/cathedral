@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/metruzanca/gothic/gothicest"
+	"github.com/metruzanca/cathedral/gothicest"
 	_ "modernc.org/sqlite"
 )
 

@@ -1,8 +1,9 @@
-package gothic
+package cathedral
 
 import (
 	"context"
 	"encoding/json"
+	gothic "github.com/metruzanca/gothic"
 	"io"
 	"net/http/httptest"
 	"os"
@@ -16,11 +17,11 @@ func TestWriteDocumentInjectsDevClient(t *testing.T) {
 	t.Setenv("GOTHIC_DEV_BUILD", "build-1")
 
 	var out strings.Builder
-	body := ComponentFunc(func(ctx context.Context, w io.Writer) error {
+	body := gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
 		_, err := io.WriteString(w, `<div data-gothic-root="app">hello</div>`)
 		return err
 	})
-	if err := WriteDocument(&out, httptest.NewRequest("GET", "/", nil), DefaultDocument(), body); err != nil {
+	if err := gothic.WriteDocument(&out, httptest.NewRequest("GET", "/", nil), gothic.DefaultDocument(), body); err != nil {
 		t.Fatal(err)
 	}
 	html := out.String()
@@ -41,7 +42,7 @@ func TestWriteDocumentSkipsDevClientWhenOff(t *testing.T) {
 	t.Setenv("GOTHIC_DEV", "")
 
 	var out strings.Builder
-	if err := WriteDocument(&out, httptest.NewRequest("GET", "/", nil), DefaultDocument(), nil); err != nil {
+	if err := gothic.WriteDocument(&out, httptest.NewRequest("GET", "/", nil), gothic.DefaultDocument(), nil); err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(out.String(), "__gothicDev") {

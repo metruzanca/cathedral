@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	cathedral "github.com/metruzanca/cathedral"
 	"net/http"
 	"strings"
 	"time"
@@ -144,11 +145,11 @@ func (a *Auth) RequireScope(scope string) func(http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			principal, ok := a.CurrentPrincipal(r)
 			if !ok || principal.Method != MethodAPIKey {
-				gothic.WriteError(w, r, gothic.Forbidden("api key required"))
+				cathedral.WriteError(w, r, gothic.Forbidden("api key required"))
 				return
 			}
 			if !hasScope(principal.Scopes, scope) {
-				gothic.WriteError(w, r, gothic.Forbidden("missing scope: "+scope))
+				cathedral.WriteError(w, r, gothic.Forbidden("missing scope: "+scope))
 				return
 			}
 			next.ServeHTTP(w, r)

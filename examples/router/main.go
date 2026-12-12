@@ -4,6 +4,7 @@ package main
 
 import (
 	_ "embed"
+	cathedral "github.com/metruzanca/cathedral"
 	"log"
 	"net/http"
 	"os"
@@ -19,12 +20,12 @@ func main() {
 	if port := os.Getenv("PORT"); port != "" {
 		addr = ":" + port
 	}
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	mountApp(s)
 	log.Fatal(s.ListenAndServe(addr))
 }
 
-func mountApp(s *gothic.Server) {
+func mountApp(s *cathedral.Server) {
 	s.Asset("/style.css", pageCSS)
 	s.MountApp("/", gothic.NewAppFunc(func(r *http.Request) Model {
 		return NewModel(r.URL.Path)

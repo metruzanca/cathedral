@@ -1,18 +1,17 @@
 package main
 
 import (
+	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/metruzanca/gothic"
 )
 
 func TestRouterDeepLinks(t *testing.T) {
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	mountApp(s)
 	ts := httptest.NewServer(s)
 	defer ts.Close()
@@ -72,7 +71,7 @@ func TestRouterDeepLinks(t *testing.T) {
 }
 
 func TestRouterModule(t *testing.T) {
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	mountApp(s)
 	ts := httptest.NewServer(s)
 	defer ts.Close()

@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"errors"
+	cathedral "github.com/metruzanca/cathedral"
 	"log"
 	"net/http"
 	"os"
@@ -26,7 +27,7 @@ func main() {
 	if port := os.Getenv("PORT"); port != "" {
 		addr = ":" + port
 	}
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	RegisterProcedures(s, procedures{})
 	RegisterComponentLoaders(s)
 	s.MountApp("/", gothic.NewAppFunc(func(r *http.Request) Model {

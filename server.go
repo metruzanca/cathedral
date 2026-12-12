@@ -1,9 +1,10 @@
-package gothic
+package cathedral
 
 import (
 	"bytes"
 	"context"
 	"errors"
+	gothic "github.com/metruzanca/gothic"
 	"io"
 	"log/slog"
 	"net"
@@ -14,16 +15,15 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
-	devclient "github.com/metruzanca/gothic/client/dev"
-	runtimeclient "github.com/metruzanca/gothic/client/runtime"
 )
 
 // Framework paths. Generated code and the client runtime share these.
 const (
-	frameworkPrefix = "/_gothic"
-	RuntimePath     = frameworkPrefix + "/runtime.js"
-	ModulesPrefix   = frameworkPrefix + "/modules/"
-	RPCPrefix       = frameworkPrefix + "/rpc/"
+	// FrameworkPrefix is where the runtime, generated modules, and procedure
+	// calls are served.
+	FrameworkPrefix = gothic.FrameworkPrefix
+	// RPCPrefix is where procedures are served.
+	RPCPrefix = FrameworkPrefix + "/rpc/"
 )
 
 // Server is the gothic HTTP server. It wraps a chi router, serves the client
@@ -32,10 +32,10 @@ const (
 type Server struct {
 	mux        *chi.Mux
 	mu         sync.RWMutex
-	procedures map[string]ProcedureFunc
+	procedures map[string]gothic.ProcedureFunc
 
 	docMu sync.RWMutex
-	doc   Document
+	doc   gothic.Document
 
 	// Runtime configuration, set by Option values in NewServer.
 	logger            *slog.Logger
@@ -77,8 +77,8 @@ type Server struct {
 func NewServer(opts ...Option) *Server {
 	s := &Server{
 		mux:                  chi.NewRouter(),
-		procedures:           map[string]ProcedureFunc{},
-		doc:                  DefaultDocument(),
+		procedures:           map[string]gothic.ProcedureFunc{},
+		doc:                  gothic.DefaultDocument(),
 		logger:               slog.Default(),
 		addr:                 ":8080",
 		maxBodyBytes:         DefaultMaxBodyBytes,
@@ -122,13 +122,13 @@ func (s *Server) buildMiddleware() []func(http.Handler) http.Handler {
 
 // SetDocument replaces the server-wide document defaults. Apps mounted with
 // MountApp start from these values and can override them per mount.
-func (s *Server) SetDocument(doc Document) {
+func (s *Server) SetDocument(doc gothic.Document) {
 	s.docMu.Lock()
 	defer s.docMu.Unlock()
 	s.doc = doc
 }
 
-func (s *Server) document() Document {
+func (s *Server) document() gothic.Document {
 	s.docMu.RLock()
 	defer s.docMu.RUnlock()
 	return s.doc
@@ -173,18 +173,21 @@ func (s *Server) Handle(pattern string, h http.Handler) {
 // client-side paths and deep links reach the app. Use a request-scoped model
 // with NewAppFunc to render the right state for a URL. Options override the
 // server document defaults for this mount.
-func (s *Server) MountApp(pattern string, app *App, opts ...AppOption) {
+func (s *Server) MountApp(pattern string, app *gothic.App, opts ...gothic.AppOption) {
 	doc := s.document()
 	for _, opt := range opts {
 		opt(&doc)
 	}
 	mountPath := s.routePath(pattern)
 	handler := func(w http.ResponseWriter, r *http.Request) {
-		req := r.WithContext(WithBasePath(r.Context(), s.basePath))
+		req := r.WithContext(gothic.WithBasePath(r.Context(), s.basePath))
+		if token := CSRFToken(req); token != "" {
+			req = req.WithContext(gothic.WithClientConfig(req.Context(), gothic.ClientConfig{CSRFToken: token}))
+		}
 		var page bytes.Buffer
 		if err := app.RenderDocument(&page, req, doc); err != nil {
 			s.logError(req, err)
-			WriteError(w, req, Internal("internal server error", err))
+			WriteError(w, req, gothic.Internal("internal server error", err))
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -203,7 +206,7 @@ func (s *Server) MountApp(pattern string, app *App, opts ...AppOption) {
 
 // RegisterProcedure registers a server procedure. Generated code calls this
 // from a file-level registrar.
-func (s *Server) RegisterProcedure(name string, fn ProcedureFunc) {
+func (s *Server) RegisterProcedure(name string, fn gothic.ProcedureFunc) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.procedures[name] = fn
@@ -245,21 +248,10 @@ func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) {
 func (s *Server) dispatchLocal(w http.ResponseWriter, r *http.Request) {
 	path := s.relativePath(r.URL.Path)
 	switch {
-	case path == RuntimePath:
-		serveJS(w, runtimeclient.RuntimeJS)
-	case DevMode() && path == DevClientPath:
-		serveJS(w, devclient.DevJS)
-	case DevMode() && path == DevStatusPath:
-		serveDevStatus(w)
-	case strings.HasPrefix(path, ModulesPrefix):
-		data, ok := lookupModule(path)
-		if !ok {
-			http.NotFound(w, r)
-			return
-		}
-		serveJS(w, data)
 	case strings.HasPrefix(path, RPCPrefix):
 		s.handleRPC(w, r, path)
+	case strings.HasPrefix(path, FrameworkPrefix+"/"):
+		gothic.Assets().ServeHTTP(w, r)
 	default:
 		s.mux.ServeHTTP(w, r)
 	}
@@ -268,40 +260,40 @@ func (s *Server) dispatchLocal(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleRPC(w http.ResponseWriter, r *http.Request, path string) {
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
-		writeErrorJSON(w, Errorf(http.StatusMethodNotAllowed, "method_not_allowed", "procedure calls require POST"))
+		writeErrorJSON(w, gothic.Errorf(http.StatusMethodNotAllowed, "method_not_allowed", "procedure calls require POST"))
 		return
 	}
 	if !IsJSONContentType(r.Header.Get("Content-Type")) {
-		writeErrorJSON(w, Errorf(http.StatusUnsupportedMediaType, "unsupported_media_type", "expected application/json"))
+		writeErrorJSON(w, gothic.Errorf(http.StatusUnsupportedMediaType, "unsupported_media_type", "expected application/json"))
 		return
 	}
 	if !s.sameOrigin(r) {
-		writeErrorJSON(w, Forbidden("cross-origin procedure calls are not allowed"))
+		writeErrorJSON(w, gothic.Forbidden("cross-origin procedure calls are not allowed"))
 		return
 	}
 	name := strings.TrimPrefix(path, RPCPrefix)
 	if name == "" || strings.Contains(name, "/") {
-		writeErrorJSON(w, NotFound("unknown procedure"))
+		writeErrorJSON(w, gothic.NotFound("unknown procedure"))
 		return
 	}
 	s.mu.RLock()
 	fn, ok := s.procedures[name]
 	s.mu.RUnlock()
 	if !ok {
-		writeErrorJSON(w, NotFound("unknown procedure"))
+		writeErrorJSON(w, gothic.NotFound("unknown procedure"))
 		return
 	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, s.maxBodyBytes))
 	if err != nil {
 		var maxErr *http.MaxBytesError
 		if errors.As(err, &maxErr) {
-			writeErrorJSON(w, Errorf(http.StatusRequestEntityTooLarge, "body_too_large", "request body exceeds %d bytes", s.maxBodyBytes))
+			writeErrorJSON(w, gothic.Errorf(http.StatusRequestEntityTooLarge, "body_too_large", "request body exceeds %d bytes", s.maxBodyBytes))
 			return
 		}
-		writeErrorJSON(w, BadRequest(err.Error()))
+		writeErrorJSON(w, gothic.BadRequest(err.Error()))
 		return
 	}
-	result, err := fn(WithRequest(r.Context(), r), body)
+	result, err := fn(gothic.WithRequest(r.Context(), r), body)
 	if err != nil {
 		s.logError(r, err)
 		writeErrorJSON(w, asError(err))
@@ -333,10 +325,4 @@ func (s *Server) sameOrigin(r *http.Request) bool {
 		}
 	}
 	return strings.EqualFold(u.Host, host)
-}
-
-func serveJS(w http.ResponseWriter, data []byte) {
-	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write(data)
 }

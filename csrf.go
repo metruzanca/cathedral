@@ -1,4 +1,4 @@
-package gothic
+package cathedral
 
 import (
 	"context"
@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
+	gothic "github.com/metruzanca/gothic"
 	"net/http"
 	"strings"
 	"time"
@@ -107,7 +108,7 @@ func (c *CSRF) Middleware(next http.Handler) http.Handler {
 		token := c.ensureToken(w, r)
 		r = r.WithContext(context.WithValue(r.Context(), csrfTokenKey{}, token))
 		if !safeMethod(r.Method) && !c.exempted(r.URL.Path) && !c.valid(r, token) {
-			WriteError(w, r, Forbidden("invalid or missing CSRF token"))
+			WriteError(w, r, gothic.Forbidden("invalid or missing CSRF token"))
 			return
 		}
 		next.ServeHTTP(w, r)

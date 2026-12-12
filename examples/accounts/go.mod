@@ -1,11 +1,9 @@
-module github.com/metruzanca/gothic/examples/accounts
+module github.com/metruzanca/cathedral/examples/accounts
 
 go 1.26.0
 
 require (
-	github.com/metruzanca/gothic v0.5.0
-	github.com/metruzanca/gothic/auth v0.3.0
-	github.com/metruzanca/gothic/session v0.1.0
+	github.com/metruzanca/gothic v0.5.1-0.20261211202829-ba62597d181d
 	modernc.org/sqlite v1.61.0
 )
 
@@ -16,6 +14,9 @@ require (
 	github.com/go-jose/go-jose/v4 v4.1.8 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
+	github.com/metruzanca/cathedral v0.0.0
+	github.com/metruzanca/cathedral/auth v0.0.0
+	github.com/metruzanca/cathedral/session v0.0.0
 	github.com/ncruces/go-strftime v1.1.0 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
 	golang.org/x/crypto v0.58.0 // indirect
@@ -26,8 +27,14 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 )
 
-replace github.com/metruzanca/gothic => ../..
+replace github.com/metruzanca/gothic => ../../../gothic
 
 replace github.com/metruzanca/gothic/session => ../../session
 
 replace github.com/metruzanca/gothic/auth => ../../auth
+
+replace github.com/metruzanca/cathedral => ../..
+
+replace github.com/metruzanca/cathedral/auth => ../../auth
+
+replace github.com/metruzanca/cathedral/session => ../../session

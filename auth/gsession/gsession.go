@@ -1,12 +1,12 @@
-// Package gsession adapts github.com/metruzanca/gothic/session to
+// Package gsession adapts github.com/metruzanca/cathedral/session to
 // auth.SessionSource.
 package gsession
 
 import (
 	"net/http"
 
-	"github.com/metruzanca/gothic/auth"
-	"github.com/metruzanca/gothic/session"
+	"github.com/metruzanca/cathedral/auth"
+	"github.com/metruzanca/cathedral/session"
 )
 
 type source struct {

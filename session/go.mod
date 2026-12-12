@@ -1,4 +1,4 @@
-module github.com/metruzanca/gothic/session
+module github.com/metruzanca/cathedral/session
 
 go 1.26.0
 

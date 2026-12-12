@@ -9,25 +9,26 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	cathedral "github.com/metruzanca/cathedral"
 	"github.com/metruzanca/gothic"
 )
 
 // TestServer wraps a Server behind httptest.Server and closes it with the test.
 type TestServer struct {
 	*httptest.Server
-	Gothic *gothic.Server
+	Cathedral *cathedral.Server
 
 	t testing.TB
 }
 
 // NewTestServer starts s on a random port and closes it when the test ends.
-func NewTestServer(t testing.TB, s *gothic.Server) *TestServer {
+func NewTestServer(t testing.TB, s *cathedral.Server) *TestServer {
 	t.Helper()
 	ts := httptest.NewServer(s)
 	t.Cleanup(ts.Close)
 	client := ts.Client()
 	client.Jar, _ = cookiejar.New(nil)
-	return &TestServer{Server: ts, Gothic: s, t: t}
+	return &TestServer{Server: ts, Cathedral: s, t: t}
 }
 
 // Do sends req and fails the test on a transport error.
@@ -77,7 +78,7 @@ func (ts *TestServer) Call(name string, args ...any) (json.RawMessage, error) {
 	if args == nil {
 		args = []any{}
 	}
-	res := ts.PostJSON(gothic.RPCPrefix+name, map[string]any{"args": args})
+	res := ts.PostJSON(cathedral.RPCPrefix+name, map[string]any{"args": args})
 	defer res.Body.Close()
 
 	var payload struct {

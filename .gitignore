@@ -1,0 +1,12 @@
+# local settings
+.env
+*.log
+
+# built examples
+examples/accounts/accounts
+examples/virtual/virtual
+examples/router/router
+examples/gothicbook/gothicbook
+examples/guestbook/guestbook
+examples/todo/todo
+*.db

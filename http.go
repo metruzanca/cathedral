@@ -1,8 +1,9 @@
-package gothic
+package cathedral
 
 import (
 	"encoding/json"
 	"errors"
+	gothic "github.com/metruzanca/gothic"
 	"io"
 	"mime"
 	"net/http"
@@ -28,7 +29,7 @@ func DecodeJSON(w http.ResponseWriter, r *http.Request, v any) error {
 // DecodeJSONLimit is DecodeJSON with an explicit body limit.
 func DecodeJSONLimit(w http.ResponseWriter, r *http.Request, v any, limit int64) error {
 	if !IsJSONContentType(r.Header.Get("Content-Type")) {
-		return Errorf(http.StatusUnsupportedMediaType, "unsupported_media_type", "expected application/json")
+		return gothic.Errorf(http.StatusUnsupportedMediaType, "unsupported_media_type", "expected application/json")
 	}
 	if limit <= 0 {
 		limit = DefaultMaxBodyBytes
@@ -37,15 +38,15 @@ func DecodeJSONLimit(w http.ResponseWriter, r *http.Request, v any, limit int64)
 	dec := json.NewDecoder(body)
 	if err := dec.Decode(v); err != nil {
 		if maxErr := (*http.MaxBytesError)(nil); errors.As(err, &maxErr) {
-			return Errorf(http.StatusRequestEntityTooLarge, "body_too_large", "request body exceeds %d bytes", limit)
+			return gothic.Errorf(http.StatusRequestEntityTooLarge, "body_too_large", "request body exceeds %d bytes", limit)
 		}
 		if errors.Is(err, io.EOF) {
-			return BadRequest("request body is empty")
+			return gothic.BadRequest("request body is empty")
 		}
-		return BadRequest("invalid JSON body: " + err.Error())
+		return gothic.BadRequest("invalid JSON body: " + err.Error())
 	}
 	if dec.More() {
-		return BadRequest("invalid JSON body: unexpected trailing data")
+		return gothic.BadRequest("invalid JSON body: unexpected trailing data")
 	}
 	return nil
 }
@@ -74,12 +75,12 @@ func WriteError(w http.ResponseWriter, r *http.Request, err error) {
 		writeErrorJSON(w, e)
 		return
 	}
-	http.Error(w, e.Error(), e.status())
+	http.Error(w, e.Error(), errorStatus(e))
 }
 
 // writeErrorJSON writes the error envelope. Procedures always use it.
-func writeErrorJSON(w http.ResponseWriter, e *Error) {
-	status := e.status()
+func writeErrorJSON(w http.ResponseWriter, e *gothic.Error) {
+	status := errorStatus(e)
 	detail := map[string]any{"message": e.Error()}
 	if e.Code != "" {
 		detail["code"] = e.Code
@@ -94,7 +95,7 @@ func wantsJSON(r *http.Request) bool {
 	if r == nil {
 		return false
 	}
-	if strings.HasPrefix(r.URL.Path, frameworkPrefix) {
+	if strings.HasPrefix(r.URL.Path, gothic.FrameworkPrefix) {
 		return true
 	}
 	accept := r.Header.Get("Accept")
@@ -102,4 +103,21 @@ func wantsJSON(r *http.Request) bool {
 		return false
 	}
 	return strings.Contains(accept, "application/json") || strings.Contains(accept, "+json")
+}
+
+// asError converts any error to a gothic error.
+func asError(err error) *gothic.Error {
+	var e *gothic.Error
+	if errors.As(err, &e) {
+		return e
+	}
+	return &gothic.Error{Status: http.StatusInternalServerError, Message: err.Error(), Err: err}
+}
+
+// errorStatus returns the HTTP status code an error carries.
+func errorStatus(e *gothic.Error) int {
+	if e != nil && e.Status != 0 {
+		return e.Status
+	}
+	return http.StatusInternalServerError
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -11,7 +12,7 @@ import (
 )
 
 func TestComponentsApp(t *testing.T) {
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	s.MountApp("/", gothic.NewApp(NewModel()))
 	ts := httptest.NewServer(s)
 	defer ts.Close()

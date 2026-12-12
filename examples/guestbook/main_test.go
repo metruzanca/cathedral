@@ -1,6 +1,7 @@
 package main
 
 import (
+	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -13,7 +14,7 @@ import (
 func newTestServer(t *testing.T) (*httptest.Server, *guestbook) {
 	t.Helper()
 	g := &guestbook{}
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	RegisterProcedures(s, g)
 	s.MountApp("/", gothic.NewAppFunc(func(r *http.Request) Model {
 		return NewModel(g.Messages())

@@ -1,9 +1,10 @@
-package gothic
+package cathedral
 
 import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	gothic "github.com/metruzanca/gothic"
 	"mime"
 	"net/http"
 	"path"
@@ -30,7 +31,7 @@ func (s *Server) Asset(pattern string, data []byte) {
 	s.Handle(pattern, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
-			WriteError(w, r, Errorf(http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed"))
+			WriteError(w, r, gothic.Errorf(http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed"))
 			return
 		}
 		serve(w, r)

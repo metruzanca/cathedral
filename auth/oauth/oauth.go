@@ -9,7 +9,7 @@ package oauth
 import (
 	"sort"
 
-	"github.com/metruzanca/gothic/auth"
+	"github.com/metruzanca/cathedral/auth"
 )
 
 // Manager runs the OAuth flow for a set of named providers.

@@ -2,14 +2,13 @@ package main
 
 import (
 	"fmt"
+	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/metruzanca/gothic"
 )
 
 func getPage(t *testing.T, url string) string {
@@ -27,7 +26,7 @@ func getPage(t *testing.T, url string) string {
 }
 
 func TestGothicbookDocument(t *testing.T) {
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	mountApp(s, &counterStore{})
 	ts := httptest.NewServer(s)
 	defer ts.Close()
@@ -55,7 +54,7 @@ func TestGothicbookDocument(t *testing.T) {
 }
 
 func TestGothicbookPages(t *testing.T) {
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	mountApp(s, &counterStore{})
 	ts := httptest.NewServer(s)
 	defer ts.Close()
@@ -103,7 +102,7 @@ func TestGothicbookPages(t *testing.T) {
 }
 
 func TestGothicbookAssetsAndModules(t *testing.T) {
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	mountApp(s, &counterStore{})
 	ts := httptest.NewServer(s)
 	defer ts.Close()
@@ -141,7 +140,7 @@ func TestGothicbookAssetsAndModules(t *testing.T) {
 }
 
 func TestGothicbookServerState(t *testing.T) {
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	mountApp(s, &counterStore{})
 	ts := httptest.NewServer(s)
 	defer ts.Close()

@@ -5,14 +5,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/metruzanca/gothic"
 )
 
 func TestTodoApp(t *testing.T) {
@@ -30,7 +29,7 @@ func TestTodoApp(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	RegisterProcedures(s, procedures{store: st})
 	mountApp(s, st)
 	ts := httptest.NewServer(s)

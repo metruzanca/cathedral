@@ -1,7 +1,8 @@
-package gothic
+package cathedral
 
 import (
 	"context"
+	gothic "github.com/metruzanca/gothic"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -11,12 +12,12 @@ import (
 
 func TestServerServesRuntimeModuleAndRPC(t *testing.T) {
 	s := NewServer()
-	RegisterModule("/_gothic/modules/test.js", []byte("export const x = 1;\n"))
+	gothic.RegisterModule("/_gothic/modules/test.js", []byte("export const x = 1;\n"))
 	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "pong", nil
 	})
 	s.Get("/", func(w http.ResponseWriter, r *http.Request) {
-		_ = ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		_ = gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
 			_, err := io.WriteString(w, "hello")
 			return err
 		}).Render(r.Context(), w)
@@ -84,10 +85,10 @@ func TestServerServesRuntimeModuleAndRPC(t *testing.T) {
 
 type pathModel struct{ path string }
 
-func (m pathModel) Init() Cmd               { return nil }
-func (m pathModel) Update(Msg) (Model, Cmd) { return m, nil }
-func (m pathModel) View() Component {
-	return ComponentFunc(func(ctx context.Context, w io.Writer) error {
+func (m pathModel) Init() gothic.Cmd                             { return nil }
+func (m pathModel) Update(gothic.Msg) (gothic.Model, gothic.Cmd) { return m, nil }
+func (m pathModel) View() gothic.Component {
+	return gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
 		_, err := io.WriteString(w, m.path)
 		return err
 	})
@@ -95,7 +96,7 @@ func (m pathModel) View() Component {
 
 func TestMountAppCatchAll(t *testing.T) {
 	s := NewServer()
-	s.MountApp("/", NewAppFunc(func(r *http.Request) Model {
+	s.MountApp("/", gothic.NewAppFunc(func(r *http.Request) gothic.Model {
 		return pathModel{path: r.URL.Path}
 	}))
 	ts := httptest.NewServer(s)
@@ -132,9 +133,9 @@ func TestServerServesNoDefaultAssets(t *testing.T) {
 
 func TestMountAppDocumentOptions(t *testing.T) {
 	s := NewServer()
-	s.SetDocument(Document{SiteName: "Gothic"})
-	s.MountApp("/", NewApp(pathModel{}),
-		WithDocument(Document{
+	s.SetDocument(gothic.Document{SiteName: "Gothic"})
+	s.MountApp("/", gothic.NewApp(pathModel{}),
+		gothic.WithDocument(gothic.Document{
 			Title:       "Gothicbook",
 			Description: "A design system demo.",
 			Styles:      []string{"/style.css"},
@@ -169,7 +170,7 @@ func TestMountAppDocumentOptions(t *testing.T) {
 
 func TestMountAppRenderError(t *testing.T) {
 	s := NewServer()
-	s.MountApp("/", NewApp(failingModel{}))
+	s.MountApp("/", gothic.NewApp(failingModel{}))
 	ts := httptest.NewServer(s)
 	defer ts.Close()
 
@@ -189,10 +190,10 @@ func TestMountAppRenderError(t *testing.T) {
 
 type failingModel struct{}
 
-func (failingModel) Init() Cmd               { return nil }
-func (failingModel) Update(Msg) (Model, Cmd) { return failingModel{}, nil }
-func (failingModel) View() Component {
-	return ComponentFunc(func(ctx context.Context, w io.Writer) error {
+func (failingModel) Init() gothic.Cmd                             { return nil }
+func (failingModel) Update(gothic.Msg) (gothic.Model, gothic.Cmd) { return failingModel{}, nil }
+func (failingModel) View() gothic.Component {
+	return gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
 		return io.ErrUnexpectedEOF
 	})
 }

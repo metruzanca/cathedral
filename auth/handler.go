@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	cathedral "github.com/metruzanca/cathedral"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -93,7 +94,7 @@ func (a *Auth) lookupPassword(r *http.Request, email string) (Account, string, e
 }
 
 // RegisterHandler parses a form, creates the account, and starts a session.
-// It requires the gothic CSRF middleware.
+// It requires the cathedral CSRF middleware.
 func (a *Auth) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if !a.requireCSRF(w, r) {
 		return
@@ -112,14 +113,14 @@ func (a *Auth) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(err, ErrInvalidEmail):
 			a.redirectError(w, r, a.registerPath, "invalid_email")
 		case errors.Is(err, ErrNotConfigured):
-			gothic.WriteError(w, r, gothic.Internal("auth: registration is not configured", err))
+			cathedral.WriteError(w, r, gothic.Internal("auth: registration is not configured", err))
 		default:
-			gothic.WriteError(w, r, gothic.Internal("internal server error", err))
+			cathedral.WriteError(w, r, gothic.Internal("internal server error", err))
 		}
 		return
 	}
 	if err := a.StartSession(r, account.ID); err != nil {
-		gothic.WriteError(w, r, gothic.Internal("auth: cannot start a session", err))
+		cathedral.WriteError(w, r, gothic.Internal("auth: cannot start a session", err))
 		return
 	}
 	target := safeNext(r.PostForm.Get("next"))
@@ -130,7 +131,7 @@ func (a *Auth) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // LoginHandler parses a form, checks credentials, and starts a session. It
-// requires the gothic CSRF middleware.
+// requires the cathedral CSRF middleware.
 func (a *Auth) LoginHandler(w http.ResponseWriter, r *http.Request) {
 	if !a.requireCSRF(w, r) {
 		return
@@ -149,13 +150,13 @@ func (a *Auth) LoginHandler(w http.ResponseWriter, r *http.Request) {
 				seconds = 1
 			}
 			w.Header().Set("Retry-After", strconv.Itoa(seconds))
-			gothic.WriteError(w, r, gothic.Errorf(http.StatusTooManyRequests, "rate_limited", "too many sign-in attempts, retry in %d seconds", seconds))
+			cathedral.WriteError(w, r, gothic.Errorf(http.StatusTooManyRequests, "rate_limited", "too many sign-in attempts, retry in %d seconds", seconds))
 		case errors.Is(err, ErrInvalidCredentials):
 			a.redirectError(w, r, a.loginPath, "invalid_credentials")
 		case errors.Is(err, ErrNotConfigured):
-			gothic.WriteError(w, r, gothic.Internal("auth: login is not configured", err))
+			cathedral.WriteError(w, r, gothic.Internal("auth: login is not configured", err))
 		default:
-			gothic.WriteError(w, r, gothic.Internal("internal server error", err))
+			cathedral.WriteError(w, r, gothic.Internal("internal server error", err))
 		}
 		return
 	}
@@ -173,15 +174,15 @@ func (a *Auth) LogoutHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := a.Logout(r); err != nil {
-		gothic.WriteError(w, r, gothic.Internal("auth: cannot end the session", err))
+		cathedral.WriteError(w, r, gothic.Internal("auth: cannot end the session", err))
 		return
 	}
 	http.Redirect(w, r, a.afterLogoutPath, http.StatusSeeOther)
 }
 
 func (a *Auth) requireCSRF(w http.ResponseWriter, r *http.Request) bool {
-	if gothic.CSRFToken(r) == "" {
-		gothic.WriteError(w, r, gothic.Internal("auth: CSRF middleware is required", nil))
+	if cathedral.CSRFToken(r) == "" {
+		cathedral.WriteError(w, r, gothic.Internal("auth: CSRF middleware is required", nil))
 		return false
 	}
 	return true

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/metruzanca/gothic/auth"
+	"github.com/metruzanca/cathedral/auth"
 	_ "modernc.org/sqlite"
 )
 

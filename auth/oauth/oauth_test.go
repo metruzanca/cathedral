@@ -3,6 +3,7 @@ package oauth_test
 import (
 	"context"
 	"errors"
+	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"log/slog"
 	"net/http"
@@ -13,12 +14,12 @@ import (
 	"github.com/coreos/go-oidc/v3/oidc"
 	"golang.org/x/oauth2"
 
+	"github.com/metruzanca/cathedral/auth"
+	"github.com/metruzanca/cathedral/auth/gsession"
+	"github.com/metruzanca/cathedral/auth/oauth"
+	"github.com/metruzanca/cathedral/gothicest"
+	"github.com/metruzanca/cathedral/session"
 	"github.com/metruzanca/gothic"
-	"github.com/metruzanca/gothic/auth"
-	"github.com/metruzanca/gothic/auth/gsession"
-	"github.com/metruzanca/gothic/auth/oauth"
-	"github.com/metruzanca/gothic/gothicest"
-	"github.com/metruzanca/gothic/session"
 )
 
 type env struct {
@@ -74,7 +75,7 @@ func newEnv(t *testing.T) *env {
 		oauth.WithLoginPath("/login"),
 	)
 
-	s := gothic.NewServer(gothic.WithLogger(slog.New(slog.DiscardHandler)))
+	s := cathedral.NewServer(cathedral.WithLogger(slog.New(slog.DiscardHandler)))
 	s.Use(sessions.Middleware)
 	s.Use(authn.LoadSession)
 	s.Get("/login", func(w http.ResponseWriter, r *http.Request) {
@@ -94,7 +95,7 @@ func newEnv(t *testing.T) *env {
 	s.Get("/auth/fake/callback", manager.Callback("fake"))
 	s.Get("/test/login", func(w http.ResponseWriter, r *http.Request) {
 		if err := authn.StartSession(r, r.URL.Query().Get("account")); err != nil {
-			gothic.WriteError(w, r, gothic.Internal("cannot start session", err))
+			cathedral.WriteError(w, r, gothic.Internal("cannot start session", err))
 			return
 		}
 		_, _ = io.WriteString(w, "ok")

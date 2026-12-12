@@ -10,6 +10,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"errors"
+	cathedral "github.com/metruzanca/cathedral"
 	"html"
 	"io"
 	"log"
@@ -19,11 +20,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/metruzanca/cathedral/auth"
+	"github.com/metruzanca/cathedral/auth/gsession"
+	"github.com/metruzanca/cathedral/auth/oauth"
+	"github.com/metruzanca/cathedral/session"
 	"github.com/metruzanca/gothic"
-	"github.com/metruzanca/gothic/auth"
-	"github.com/metruzanca/gothic/auth/gsession"
-	"github.com/metruzanca/gothic/auth/oauth"
-	"github.com/metruzanca/gothic/session"
 	_ "modernc.org/sqlite"
 )
 
@@ -76,7 +77,7 @@ func openDB(path string) (*sql.DB, error) {
 	return db, nil
 }
 
-func newServer(db *sql.DB) (*gothic.Server, error) {
+func newServer(db *sql.DB) (*cathedral.Server, error) {
 	sessionStore, err := session.NewSQLStore(db)
 	if err != nil {
 		return nil, err
@@ -115,10 +116,10 @@ func newServer(db *sql.DB) (*gothic.Server, error) {
 	}
 	a := &app{auth: authn, oauth: oauthn, store: store}
 
-	s := gothic.NewServer(
-		gothic.WithCSRF(
-			gothic.WithCSRFSecret(secret),
-			gothic.WithCSRFExempt("/api/"),
+	s := cathedral.NewServer(
+		cathedral.WithCSRF(
+			cathedral.WithCSRFSecret(secret),
+			cathedral.WithCSRFExempt("/api/"),
 		),
 	)
 	s.Asset("/style.css", styleCSS)
@@ -249,7 +250,7 @@ func (a *app) home(w http.ResponseWriter, r *http.Request) {
 	}
 	keys, err := a.auth.APIKeys(r.Context(), account.ID)
 	if err != nil {
-		gothic.WriteError(w, r, gothic.Internal("internal server error", err))
+		cathedral.WriteError(w, r, gothic.Internal("internal server error", err))
 		return
 	}
 
@@ -269,7 +270,7 @@ func (a *app) home(w http.ResponseWriter, r *http.Request) {
 
 	identities, err := a.auth.Identities(r.Context(), account.ID)
 	if err != nil {
-		gothic.WriteError(w, r, gothic.Internal("internal server error", err))
+		cathedral.WriteError(w, r, gothic.Internal("internal server error", err))
 		return
 	}
 	writeIdentitySection(&body, r, a.oauth, identities)
@@ -313,7 +314,7 @@ func (a *app) createKey(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := r.ParseForm(); err != nil {
-		gothic.WriteError(w, r, gothic.BadRequest("invalid form data"))
+		cathedral.WriteError(w, r, gothic.BadRequest("invalid form data"))
 		return
 	}
 	name := strings.TrimSpace(r.PostForm.Get("name"))
@@ -323,7 +324,7 @@ func (a *app) createKey(w http.ResponseWriter, r *http.Request) {
 	scopes := splitScopes(r.PostForm.Get("scopes"))
 	raw, _, err := a.auth.CreateAPIKey(r.Context(), account.ID, name, scopes, time.Time{})
 	if err != nil {
-		gothic.WriteError(w, r, gothic.Internal("cannot create api key", err))
+		cathedral.WriteError(w, r, gothic.Internal("cannot create api key", err))
 		return
 	}
 	if sess := session.Get(r); sess != nil {
@@ -339,11 +340,11 @@ func (a *app) revokeKey(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := r.ParseForm(); err != nil {
-		gothic.WriteError(w, r, gothic.BadRequest("invalid form data"))
+		cathedral.WriteError(w, r, gothic.BadRequest("invalid form data"))
 		return
 	}
 	if err := a.auth.RevokeAPIKey(r.Context(), account.ID, r.PostForm.Get("id")); err != nil && !errors.Is(err, auth.ErrNotFound) {
-		gothic.WriteError(w, r, gothic.Internal("cannot revoke api key", err))
+		cathedral.WriteError(w, r, gothic.Internal("cannot revoke api key", err))
 		return
 	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)
@@ -356,13 +357,13 @@ func (a *app) unlinkIdentity(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := r.ParseForm(); err != nil {
-		gothic.WriteError(w, r, gothic.BadRequest("invalid form data"))
+		cathedral.WriteError(w, r, gothic.BadRequest("invalid form data"))
 		return
 	}
 	ctx := r.Context()
 	identities, err := a.auth.Identities(ctx, account.ID)
 	if err != nil {
-		gothic.WriteError(w, r, gothic.Internal("cannot list identities", err))
+		cathedral.WriteError(w, r, gothic.Internal("cannot list identities", err))
 		return
 	}
 	if len(identities) <= 1 {
@@ -372,7 +373,7 @@ func (a *app) unlinkIdentity(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err := a.auth.UnlinkIdentity(ctx, account.ID, r.PostForm.Get("provider"), r.PostForm.Get("subject")); err != nil && !errors.Is(err, auth.ErrNotFound) {
-		gothic.WriteError(w, r, gothic.Internal("cannot unlink identity", err))
+		cathedral.WriteError(w, r, gothic.Internal("cannot unlink identity", err))
 		return
 	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)
@@ -381,7 +382,7 @@ func (a *app) unlinkIdentity(w http.ResponseWriter, r *http.Request) {
 func (a *app) apiAccount(w http.ResponseWriter, r *http.Request) {
 	principal, ok := a.auth.CurrentPrincipal(r)
 	if !ok {
-		gothic.WriteError(w, r, gothic.Unauthorized("api key required"))
+		cathedral.WriteError(w, r, gothic.Unauthorized("api key required"))
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -533,7 +534,7 @@ func authErrorMessage(code string) string {
 
 func writeCSRF(body *strings.Builder, r *http.Request) {
 	body.WriteString(`<input type="hidden" name="csrf_token" value="`)
-	body.WriteString(html.EscapeString(gothic.CSRFToken(r)))
+	body.WriteString(html.EscapeString(cathedral.CSRFToken(r)))
 	body.WriteString(`">`)
 }
 

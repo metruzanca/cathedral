@@ -1,14 +1,16 @@
-package gothic
+package cathedral
 
 import (
 	"bufio"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	gothic "github.com/metruzanca/gothic"
 	"log/slog"
 	"net"
 	"net/http"
 	"runtime/debug"
+	"strings"
 	"time"
 )
 
@@ -53,7 +55,7 @@ func (s *Server) recoverer(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				err := Internal("internal server error", panicError{recovered})
+				err := gothic.Internal("internal server error", panicError{recovered})
 				s.logError(r, err)
 				s.logger.Error("panic",
 					"method", r.Method,
@@ -210,7 +212,7 @@ func (s *Server) logError(r *http.Request, err error) {
 		return
 	}
 	e := asError(err)
-	if e.status() < http.StatusInternalServerError {
+	if errorStatus(e) < http.StatusInternalServerError {
 		return
 	}
 	cause := e.Err
@@ -230,4 +232,13 @@ func (s *Server) loggerOrDefault() *slog.Logger {
 		return s.logger
 	}
 	return slog.Default()
+}
+
+// headerValue returns one value from a comma-separated forwarded header.
+func headerValue(r *http.Request, key string) string {
+	value := r.Header.Get(key)
+	if i := strings.IndexByte(value, ','); i >= 0 {
+		value = value[:i]
+	}
+	return strings.TrimSpace(value)
 }

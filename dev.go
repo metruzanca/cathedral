@@ -1,8 +1,9 @@
-package gothic
+package cathedral
 
 import (
 	"encoding/json"
 	"fmt"
+	gothic "github.com/metruzanca/gothic"
 	"net/http"
 	"os"
 	"strings"
@@ -10,8 +11,8 @@ import (
 
 // Development paths. They are only served when GOTHIC_DEV is set.
 const (
-	DevClientPath = frameworkPrefix + "/dev/client.js"
-	DevStatusPath = frameworkPrefix + "/dev/status"
+	DevClientPath = gothic.FrameworkPrefix + "/dev/client.js"
+	DevStatusPath = gothic.FrameworkPrefix + "/dev/status"
 )
 
 // DevMode reports whether the process was started by "gothic dev".
@@ -60,7 +61,7 @@ func writeDevScripts(b *strings.Builder, r *http.Request) {
 	fmt.Fprintf(b, "<script>window.__gothicDev=Object.assign(window.__gothicDev||{},{build:%q})</script>\n", os.Getenv("GOTHIC_DEV_BUILD"))
 	src := DevClientPath
 	if r != nil {
-		if base := BasePath(r.Context()); base != "" {
+		if base := gothic.BasePath(r.Context()); base != "" {
 			src = strings.TrimSuffix(base, "/") + src
 		}
 	}

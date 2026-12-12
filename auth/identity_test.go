@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/metruzanca/gothic/auth"
+	"github.com/metruzanca/cathedral/auth"
 )
 
 func TestLoginWithIdentity(t *testing.T) {

@@ -3,6 +3,7 @@
 package main
 
 import (
+	cathedral "github.com/metruzanca/cathedral"
 	"log"
 	"os"
 
@@ -14,7 +15,7 @@ func main() {
 	if port := os.Getenv("PORT"); port != "" {
 		addr = ":" + port
 	}
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	s.MountApp("/", gothic.NewApp(NewModel()),
 		gothic.WithDocument(gothic.Document{
 			Title:       "Nested stateful components",

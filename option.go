@@ -1,4 +1,4 @@
-package gothic
+package cathedral
 
 import (
 	"log/slog"

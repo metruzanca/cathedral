@@ -1,4 +1,4 @@
-package gothic_test
+package cathedral_test
 
 import (
 	"context"

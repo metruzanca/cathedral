@@ -2,6 +2,7 @@ package oauth
 
 import (
 	"errors"
+	cathedral "github.com/metruzanca/cathedral"
 	"net/http"
 	"net/url"
 	"time"
@@ -9,8 +10,8 @@ import (
 	"github.com/coreos/go-oidc/v3/oidc"
 	"golang.org/x/oauth2"
 
+	"github.com/metruzanca/cathedral/auth"
 	"github.com/metruzanca/gothic"
-	"github.com/metruzanca/gothic/auth"
 )
 
 // Begin starts the authorization code flow. It preserves a same-origin next
@@ -19,21 +20,21 @@ func (m *Manager) Begin(name string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		provider, ok := m.providers[name]
 		if !ok {
-			gothic.WriteError(w, r, gothic.NotFound("unknown oauth provider"))
+			cathedral.WriteError(w, r, gothic.NotFound("unknown oauth provider"))
 			return
 		}
 		if m.sessions == nil {
-			gothic.WriteError(w, r, gothic.Internal("auth/oauth: session source is not configured", nil))
+			cathedral.WriteError(w, r, gothic.Internal("auth/oauth: session source is not configured", nil))
 			return
 		}
 		sess := m.sessions.Session(r)
 		if sess == nil {
-			gothic.WriteError(w, r, gothic.Internal("auth/oauth: session middleware is required", nil))
+			cathedral.WriteError(w, r, gothic.Internal("auth/oauth: session middleware is required", nil))
 			return
 		}
 		record, err := newStateRecord(provider.Name)
 		if err != nil {
-			gothic.WriteError(w, r, gothic.Internal("auth/oauth: cannot create state", err))
+			cathedral.WriteError(w, r, gothic.Internal("auth/oauth: cannot create state", err))
 			return
 		}
 		record.Next = safeNext(r.URL.Query().Get("next"))
@@ -49,14 +50,14 @@ func (m *Manager) Begin(name string) http.HandlerFunc {
 		if provider.Verifier != nil {
 			nonce, err := randomToken()
 			if err != nil {
-				gothic.WriteError(w, r, gothic.Internal("auth/oauth: cannot create nonce", err))
+				cathedral.WriteError(w, r, gothic.Internal("auth/oauth: cannot create nonce", err))
 				return
 			}
 			record.Nonce = nonce
 		}
 		raw, err := encodeState(record)
 		if err != nil {
-			gothic.WriteError(w, r, gothic.Internal("auth/oauth: cannot encode state", err))
+			cathedral.WriteError(w, r, gothic.Internal("auth/oauth: cannot encode state", err))
 			return
 		}
 		sess.Set(stateKey, raw)
@@ -77,16 +78,16 @@ func (m *Manager) Callback(name string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		provider, ok := m.providers[name]
 		if !ok {
-			gothic.WriteError(w, r, gothic.NotFound("unknown oauth provider"))
+			cathedral.WriteError(w, r, gothic.NotFound("unknown oauth provider"))
 			return
 		}
 		if m.sessions == nil {
-			gothic.WriteError(w, r, gothic.Internal("auth/oauth: session source is not configured", nil))
+			cathedral.WriteError(w, r, gothic.Internal("auth/oauth: session source is not configured", nil))
 			return
 		}
 		sess := m.sessions.Session(r)
 		if sess == nil {
-			gothic.WriteError(w, r, gothic.Internal("auth/oauth: session middleware is required", nil))
+			cathedral.WriteError(w, r, gothic.Internal("auth/oauth: session middleware is required", nil))
 			return
 		}
 		raw := sess.GetString(stateKey)

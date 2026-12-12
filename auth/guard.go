@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	cathedral "github.com/metruzanca/cathedral"
 	"net/http"
 	"net/url"
 	"strings"
@@ -75,7 +76,7 @@ func (a *Auth) RequireSession(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		principal, ok := a.CurrentPrincipal(r)
 		if !ok || principal.Method != MethodSession {
-			gothic.WriteError(w, r, gothic.Unauthorized("sign in required"))
+			cathedral.WriteError(w, r, gothic.Unauthorized("sign in required"))
 			return
 		}
 		next.ServeHTTP(w, r)
@@ -111,12 +112,12 @@ func (a *Auth) RequireAPIKey(next http.Handler) http.Handler {
 		if err != nil {
 			switch {
 			case errors.Is(err, ErrNotConfigured):
-				gothic.WriteError(w, r, gothic.Internal("auth: api key authentication is not configured", err))
+				cathedral.WriteError(w, r, gothic.Internal("auth: api key authentication is not configured", err))
 			case errors.Is(err, ErrInvalidAPIKey), errors.Is(err, ErrExpiredAPIKey):
 				w.Header().Set("WWW-Authenticate", `Bearer realm="gothic"`)
-				gothic.WriteError(w, r, gothic.Unauthorized("invalid or missing api key"))
+				cathedral.WriteError(w, r, gothic.Unauthorized("invalid or missing api key"))
 			default:
-				gothic.WriteError(w, r, gothic.Internal("internal server error", err))
+				cathedral.WriteError(w, r, gothic.Internal("internal server error", err))
 			}
 			return
 		}

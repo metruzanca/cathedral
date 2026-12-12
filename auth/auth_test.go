@@ -3,6 +3,7 @@ package auth_test
 import (
 	"context"
 	"errors"
+	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"log/slog"
 	"net/http"
@@ -11,11 +12,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/metruzanca/cathedral/auth"
+	"github.com/metruzanca/cathedral/auth/gsession"
+	"github.com/metruzanca/cathedral/gothicest"
+	"github.com/metruzanca/cathedral/session"
 	"github.com/metruzanca/gothic"
-	"github.com/metruzanca/gothic/auth"
-	"github.com/metruzanca/gothic/auth/gsession"
-	"github.com/metruzanca/gothic/gothicest"
-	"github.com/metruzanca/gothic/session"
 )
 
 type env struct {
@@ -46,14 +47,14 @@ func newEnv(t *testing.T) *env {
 		auth.WithRegisterPath("/register"),
 	)
 
-	s := gothic.NewServer(
-		gothic.WithLogger(slog.New(slog.DiscardHandler)),
-		gothic.WithCSRF(gothic.WithCSRFSecret([]byte("csrf-secret"))),
+	s := cathedral.NewServer(
+		cathedral.WithLogger(slog.New(slog.DiscardHandler)),
+		cathedral.WithCSRF(cathedral.WithCSRFSecret([]byte("csrf-secret"))),
 	)
 	s.Use(sessions.Middleware)
 	s.Use(authn.LoadSession)
 	s.Get("/csrf", func(w http.ResponseWriter, r *http.Request) {
-		_, _ = io.WriteString(w, gothic.CSRFToken(r))
+		_, _ = io.WriteString(w, cathedral.CSRFToken(r))
 	})
 	s.Get("/login", func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "login page")
@@ -74,7 +75,7 @@ func newEnv(t *testing.T) *env {
 		}
 		account, err := authn.LoginWithIdentity(r, identity)
 		if err != nil {
-			gothic.WriteError(w, r, gothic.BadRequest(err.Error()))
+			cathedral.WriteError(w, r, gothic.BadRequest(err.Error()))
 			return
 		}
 		_, _ = io.WriteString(w, account.Name)
@@ -376,7 +377,7 @@ func TestAPIKey(t *testing.T) {
 
 func TestRequireCSRF(t *testing.T) {
 	e := newEnv(t)
-	s := gothic.NewServer(gothic.WithLogger(slog.New(slog.DiscardHandler)))
+	s := cathedral.NewServer(cathedral.WithLogger(slog.New(slog.DiscardHandler)))
 	s.Use(e.sessions.Middleware)
 	s.Post("/login", e.authn.LoginHandler)
 	ts := gothicest.NewTestServer(t, s)

@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"encoding/hex"
+	cathedral "github.com/metruzanca/cathedral"
 	"log"
 	"net/http"
 	"os"
@@ -77,12 +78,12 @@ func main() {
 	if port := os.Getenv("PORT"); port != "" {
 		addr = ":" + port
 	}
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	mountApp(s, &counterStore{})
 	log.Fatal(s.ListenAndServe(addr))
 }
 
-func mountApp(s *gothic.Server, counter *counterStore) {
+func mountApp(s *cathedral.Server, counter *counterStore) {
 	RegisterProcedures(s, procedures{counter: counter})
 	s.Asset("/style.css", pageCSS)
 	s.Asset("/gothic-mark.svg", pageMark)

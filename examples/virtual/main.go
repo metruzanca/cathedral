@@ -4,6 +4,7 @@ package main
 
 import (
 	_ "embed"
+	cathedral "github.com/metruzanca/cathedral"
 	"log"
 	"os"
 
@@ -21,8 +22,8 @@ func main() {
 	log.Fatal(newServer().ListenAndServe(addr))
 }
 
-func newServer() *gothic.Server {
-	s := gothic.NewServer()
+func newServer() *cathedral.Server {
+	s := cathedral.NewServer()
 	s.Asset("/style.css", pageCSS)
 	s.MountApp("/", gothic.NewApp(NewModel()),
 		gothic.WithDocument(gothic.Document{

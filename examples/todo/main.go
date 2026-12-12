@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	_ "embed"
 	"errors"
+	cathedral "github.com/metruzanca/cathedral"
 	"log"
 	"net/http"
 	"os"
@@ -176,13 +177,13 @@ func main() {
 		addr = ":" + port
 	}
 
-	s := gothic.NewServer()
+	s := cathedral.NewServer()
 	RegisterProcedures(s, procedures{store: st})
 	mountApp(s, st)
 	log.Fatal(s.ListenAndServe(addr))
 }
 
-func mountApp(s *gothic.Server, st *store) {
+func mountApp(s *cathedral.Server, st *store) {
 	s.Asset("/style.css", styleCSS)
 	s.MountApp("/", gothic.NewAppFunc(func(r *http.Request) Model {
 		data, err := st.list(r.Context())

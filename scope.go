@@ -1,27 +1,9 @@
-package gothic
+package cathedral
 
 import (
-	"context"
+	gothic "github.com/metruzanca/gothic"
 	"strings"
 )
-
-type basePathKey struct{}
-
-// WithBasePath returns a context that carries the mount base path. MountApp
-// uses it so generated code can resolve framework URLs under a scope.
-func WithBasePath(ctx context.Context, base string) context.Context {
-	if base == "" {
-		return ctx
-	}
-	return context.WithValue(ctx, basePathKey{}, base)
-}
-
-// BasePath returns the mount base path from the context. It is empty for apps
-// mounted at the root.
-func BasePath(ctx context.Context) string {
-	base, _ := ctx.Value(basePathKey{}).(string)
-	return base
-}
 
 // Scope creates a child server mounted below prefix. The child shares the
 // router, the module registry, logger, and transport settings, and owns its
@@ -33,7 +15,7 @@ func BasePath(ctx context.Context) string {
 //	admin.MountApp("/", adminApp)
 //
 // Generated registrars keep working because a scoped server is still a
-// *gothic.Server.
+// *cathedral.Server.
 func (s *Server) Scope(prefix string) *Server {
 	base := normalizeScopePrefix(prefix)
 	if base == "" {
@@ -42,7 +24,7 @@ func (s *Server) Scope(prefix string) *Server {
 	root := s.rootServer()
 	child := &Server{
 		mux:                  root.mux,
-		procedures:           map[string]ProcedureFunc{},
+		procedures:           map[string]gothic.ProcedureFunc{},
 		doc:                  s.document(),
 		logger:               s.logger,
 		addr:                 s.addr,

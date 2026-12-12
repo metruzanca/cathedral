@@ -1,9 +1,10 @@
-package gothic_test
+package cathedral_test
 
 import (
 	"context"
+	cathedral "github.com/metruzanca/cathedral"
+	"github.com/metruzanca/cathedral/gothicest"
 	. "github.com/metruzanca/gothic"
-	"github.com/metruzanca/gothic/gothicest"
 	"io"
 	"net/http"
 	"strings"
@@ -22,7 +23,7 @@ func (baseModel) View() Component {
 }
 
 func TestScopeIsolatesProcedures(t *testing.T) {
-	s := NewServer(WithLogger(testLogger()))
+	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
 	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "root", nil
 	})
@@ -40,7 +41,7 @@ func TestScopeIsolatesProcedures(t *testing.T) {
 		t.Fatalf("root = %s", root)
 	}
 
-	res := ts.PostJSON("/admin"+RPCPrefix+"Ping", map[string]any{"args": []any{}})
+	res := ts.PostJSON("/admin"+cathedral.RPCPrefix+"Ping", map[string]any{"args": []any{}})
 	body := ts.Body(res)
 	if res.StatusCode != http.StatusOK || !strings.Contains(body, `"admin"`) {
 		t.Fatalf("admin = %d %s", res.StatusCode, body)
@@ -52,7 +53,7 @@ func TestScopeIsolatesProcedures(t *testing.T) {
 }
 
 func TestScopeBasePathReachesViews(t *testing.T) {
-	s := NewServer(WithLogger(testLogger()))
+	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
 	admin := s.Scope("/admin")
 	admin.MountApp("/", NewApp(baseModel{}))
 	ts := gothicest.NewTestServer(t, s)
@@ -66,7 +67,7 @@ func TestScopeBasePathReachesViews(t *testing.T) {
 }
 
 func TestScopeDocumentDefaults(t *testing.T) {
-	s := NewServer(WithLogger(testLogger()))
+	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
 	s.SetDocument(Document{Title: "Root"})
 	admin := s.Scope("/admin")
 	admin.SetDocument(Document{Title: "Admin"})
@@ -83,7 +84,7 @@ func TestScopeDocumentDefaults(t *testing.T) {
 }
 
 func TestScopeRoutesAndAssets(t *testing.T) {
-	s := NewServer(WithLogger(testLogger()))
+	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
 	admin := s.Scope("/admin")
 	admin.Get("/users", func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "users")
@@ -104,7 +105,7 @@ func TestScopeRoutesAndAssets(t *testing.T) {
 }
 
 func TestNestedScopes(t *testing.T) {
-	s := NewServer(WithLogger(testLogger()))
+	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
 	api := s.Scope("/api")
 	v1 := api.Scope("/v1")
 	v1.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
@@ -112,7 +113,7 @@ func TestNestedScopes(t *testing.T) {
 	})
 	ts := gothicest.NewTestServer(t, s)
 
-	res := ts.PostJSON("/api/v1"+RPCPrefix+"Ping", map[string]any{"args": []any{}})
+	res := ts.PostJSON("/api/v1"+cathedral.RPCPrefix+"Ping", map[string]any{"args": []any{}})
 	body := ts.Body(res)
 	if res.StatusCode != http.StatusOK || !strings.Contains(body, `"v1"`) {
 		t.Fatalf("nested rpc = %d %s", res.StatusCode, body)
@@ -123,7 +124,7 @@ func TestNestedScopes(t *testing.T) {
 }
 
 func TestScopeMiddlewareIsScoped(t *testing.T) {
-	s := NewServer(WithLogger(testLogger()))
+	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
 	s.Get("/", func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "root")
 	})

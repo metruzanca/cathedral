@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/metruzanca/gothic/auth"
+	"github.com/metruzanca/cathedral/auth"
 )
 
 func TestMemoryThrottle(t *testing.T) {
