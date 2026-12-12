@@ -27,8 +27,6 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 )
 
-replace github.com/metruzanca/gothic => ../../../gothic
-
 replace github.com/metruzanca/gothic/session => ../../session
 
 replace github.com/metruzanca/gothic/auth => ../../auth

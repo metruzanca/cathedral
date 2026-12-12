@@ -108,8 +108,15 @@ cd examples/guestbook
 go run .
 ```
 
-Examples with their own `go.mod` use local `replace` directives that point at
-this checkout and a sibling gothic checkout. The development layout is:
+Examples with their own `go.mod` pin a gothic version, so a clean clone builds
+without a sibling checkout. To develop an example against a local gothic:
+
+```sh
+cd examples/router
+go mod edit -replace=github.com/metruzanca/gothic=../../../gothic
+```
+
+The three repositories are usually checked out side by side:
 
 ```
 dev/
@@ -138,7 +145,7 @@ For the nested modules:
 ```
 
 The root module requires a gothic pseudo-version. To develop against a local
-gothic checkout, add a replace for the session:
+gothic checkout, add a replace:
 
 ```sh
 go mod edit -replace=github.com/metruzanca/gothic=../gothic

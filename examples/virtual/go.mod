@@ -12,8 +12,4 @@ require (
 	github.com/metruzanca/cathedral v0.0.0
 )
 
-replace github.com/metruzanca/gothic => ../../../gothic
-
-replace github.com/metruzanca/gothic/virtual => ../../../gothic/virtual
-
 replace github.com/metruzanca/cathedral => ../..

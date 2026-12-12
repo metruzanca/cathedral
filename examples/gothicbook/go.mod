@@ -12,13 +12,4 @@ require (
 	github.com/metruzanca/cathedral v0.0.0
 )
 
-// Local development builds against this checkout. The Railway build drops
-// these replaces and fetches the core and UI modules at the deployed commit.
-// See railpack.json and README.md.
-replace github.com/metruzanca/gothic => ../../../gothic
-
-replace github.com/metruzanca/gothic/ui => ../../../gothic/ui
-
-replace github.com/metruzanca/gothic/browser => ../../../gothic/browser
-
 replace github.com/metruzanca/cathedral => ../..
