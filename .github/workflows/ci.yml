@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: jdx/mise-action@v2
+        with:
+          install: true
+
+      - name: Format
+        run: |
+          test -z "$(gofmt -l .)"
+          test -z "$(mise exec -- golangci-lint fmt --diff)"
+
+      - name: Lint
+        run: |
+          mise exec -- golangci-lint run ./...
+          for dir in session auth examples/accounts examples/router examples/gothicbook examples/virtual; do
+            (cd "$dir" && mise exec -- golangci-lint run ./...)
+          done
+
+      - name: Build and vet
+        run: |
+          go build ./...
+          go vet ./...
+          for dir in session auth examples/accounts examples/router examples/gothicbook examples/virtual; do
+            (cd "$dir" && go build ./... && go vet ./...)
+          done
+
+      - name: Test
+        run: |
+          go test ./...
+          for dir in session auth examples/accounts examples/router examples/gothicbook examples/virtual; do
+            (cd "$dir" && go test ./...)
+          done

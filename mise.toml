@@ -1,0 +1,16 @@
+[tools]
+golangci-lint = "2.14.0"
+
+[tasks.check]
+description = "Format, lint, and test every module"
+run = """
+golangci-lint fmt
+golangci-lint run ./...
+test -z "$(gofmt -l .)"
+go build ./...
+go vet ./...
+go test ./...
+for dir in session auth examples/accounts examples/router examples/gothicbook examples/virtual; do
+  (cd "$dir" && golangci-lint fmt && golangci-lint run ./... && go test ./...)
+done
+"""
