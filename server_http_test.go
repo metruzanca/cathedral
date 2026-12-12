@@ -1,4 +1,4 @@
-package cathedral_test
+package cathedral
 
 import (
 	"context"
@@ -13,8 +13,8 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
-	. "github.com/metruzanca/gothic"
-	"github.com/metruzanca/gothic/gothicest"
+	"github.com/metruzanca/cathedral/gothicest"
+	"github.com/metruzanca/gothic"
 )
 
 func testLogger() *slog.Logger {
@@ -27,9 +27,9 @@ func TestUseMiddlewareCoversFrameworkPaths(t *testing.T) {
 	s.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			switch {
-			case r.URL.Path == RuntimePath:
+			case r.URL.Path == gothic.RuntimePath:
 				runtime.Add(1)
-			case strings.HasPrefix(r.URL.Path, ModulesPrefix):
+			case strings.HasPrefix(r.URL.Path, gothic.ModulesPrefix):
 				module.Add(1)
 			case strings.HasPrefix(r.URL.Path, RPCPrefix):
 				rpc.Add(1)
@@ -37,14 +37,14 @@ func TestUseMiddlewareCoversFrameworkPaths(t *testing.T) {
 			next.ServeHTTP(w, r)
 		})
 	})
-	RegisterModule(ModulesPrefix+"mw.js", []byte("export const x = 1;\n"))
+	gothic.RegisterModule(gothic.ModulesPrefix+"mw.js", []byte("export const x = 1;\n"))
 	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "pong", nil
 	})
 	ts := gothicest.NewTestServer(t, s)
 
-	ts.Body(ts.Get(RuntimePath))
-	ts.Body(ts.Get(ModulesPrefix + "mw.js"))
+	ts.Body(ts.Get(gothic.RuntimePath))
+	ts.Body(ts.Get(gothic.ModulesPrefix + "mw.js"))
 	ts.Body(ts.PostJSON(RPCPrefix+"Ping", map[string]any{"args": []any{}}))
 
 	if runtime.Load() == 0 || module.Load() == 0 || rpc.Load() == 0 {
@@ -121,7 +121,7 @@ func TestRPCBodyLimit(t *testing.T) {
 func TestTypedProcedureError(t *testing.T) {
 	s := NewServer(WithLogger(testLogger()))
 	s.RegisterProcedure("Create", func(ctx context.Context, body []byte) (any, error) {
-		return nil, Invalid("validation_failed", "check the form", map[string]string{"title": "required"})
+		return nil, gothic.Invalid("validation_failed", "check the form", map[string]string{"title": "required"})
 	})
 	s.RegisterProcedure("Boom", func(ctx context.Context, body []byte) (any, error) {
 		return nil, io.ErrUnexpectedEOF
@@ -129,7 +129,7 @@ func TestTypedProcedureError(t *testing.T) {
 	ts := gothicest.NewTestServer(t, s)
 
 	_, err := ts.Call("Create")
-	var gothicErr *Error
+	var gothicErr *gothic.Error
 	if !asTestError(err, &gothicErr) {
 		t.Fatalf("error = %v, want *Error", err)
 	}
@@ -149,7 +149,7 @@ func TestTypedProcedureError(t *testing.T) {
 	}
 }
 
-func asTestError(err error, target **Error) bool {
+func asTestError(err error, target **gothic.Error) bool {
 	return errors.As(err, target)
 }
 

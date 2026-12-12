@@ -121,3 +121,12 @@ func errorStatus(e *gothic.Error) int {
 	}
 	return http.StatusInternalServerError
 }
+
+// WriteDocument writes a full HTML document with the client config the gothic
+// runtime needs, including this server's CSRF token.
+func WriteDocument(w io.Writer, r *http.Request, doc gothic.Document, body gothic.Component) error {
+	if token := CSRFToken(r); token != "" {
+		r = r.WithContext(gothic.WithClientConfig(r.Context(), gothic.ClientConfig{CSRFToken: token}))
+	}
+	return gothic.WriteDocument(w, r, doc, body)
+}

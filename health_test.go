@@ -1,10 +1,10 @@
-package cathedral_test
+package cathedral
 
 import (
 	"context"
 	"errors"
-	. "github.com/metruzanca/gothic"
-	"github.com/metruzanca/gothic/gothicest"
+	"github.com/metruzanca/cathedral/gothicest"
+	"github.com/metruzanca/gothic"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -18,7 +18,7 @@ func TestHealthEndpoints(t *testing.T) {
 		WithHealth(HealthPath),
 		WithReadiness(ReadyPath, nil),
 	)
-	s.MountApp("/", NewApp(baseModel{}))
+	s.MountApp("/", gothic.NewApp(baseModel{}))
 	ts := gothicest.NewTestServer(t, s)
 
 	for _, path := range []string{HealthPath, ReadyPath} {
@@ -102,10 +102,10 @@ func TestHealthBypassesMiddleware(t *testing.T) {
 	s.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			hits++
-			WriteError(w, r, Unauthorized("sign in"))
+			WriteError(w, r, gothic.Unauthorized("sign in"))
 		})
 	})
-	s.MountApp("/", NewApp(baseModel{}))
+	s.MountApp("/", gothic.NewApp(baseModel{}))
 	ts := gothicest.NewTestServer(t, s)
 
 	if res := ts.Get(HealthPath); res.StatusCode != http.StatusOK {

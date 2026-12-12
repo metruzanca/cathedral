@@ -1,10 +1,9 @@
-package cathedral_test
+package cathedral
 
 import (
 	"context"
-	cathedral "github.com/metruzanca/cathedral"
 	"github.com/metruzanca/cathedral/gothicest"
-	. "github.com/metruzanca/gothic"
+	"github.com/metruzanca/gothic"
 	"io"
 	"net/http"
 	"strings"
@@ -13,17 +12,17 @@ import (
 
 type baseModel struct{}
 
-func (baseModel) Init() Cmd               { return nil }
-func (baseModel) Update(Msg) (Model, Cmd) { return baseModel{}, nil }
-func (baseModel) View() Component {
-	return ComponentFunc(func(ctx context.Context, w io.Writer) error {
-		_, err := io.WriteString(w, "base="+BasePath(ctx))
+func (baseModel) Init() gothic.Cmd                             { return nil }
+func (baseModel) Update(gothic.Msg) (gothic.Model, gothic.Cmd) { return baseModel{}, nil }
+func (baseModel) View() gothic.Component {
+	return gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		_, err := io.WriteString(w, "base="+gothic.BasePath(ctx))
 		return err
 	})
 }
 
 func TestScopeIsolatesProcedures(t *testing.T) {
-	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
+	s := NewServer(WithLogger(testLogger()))
 	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "root", nil
 	})
@@ -41,21 +40,21 @@ func TestScopeIsolatesProcedures(t *testing.T) {
 		t.Fatalf("root = %s", root)
 	}
 
-	res := ts.PostJSON("/admin"+cathedral.RPCPrefix+"Ping", map[string]any{"args": []any{}})
+	res := ts.PostJSON("/admin"+RPCPrefix+"Ping", map[string]any{"args": []any{}})
 	body := ts.Body(res)
 	if res.StatusCode != http.StatusOK || !strings.Contains(body, `"admin"`) {
 		t.Fatalf("admin = %d %s", res.StatusCode, body)
 	}
 
-	if body := ts.Body(ts.Get("/admin" + RuntimePath)); !strings.Contains(body, "export function") {
+	if body := ts.Body(ts.Get("/admin" + gothic.RuntimePath)); !strings.Contains(body, "export function") {
 		t.Fatalf("scoped runtime missing")
 	}
 }
 
 func TestScopeBasePathReachesViews(t *testing.T) {
-	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
+	s := NewServer(WithLogger(testLogger()))
 	admin := s.Scope("/admin")
-	admin.MountApp("/", NewApp(baseModel{}))
+	admin.MountApp("/", gothic.NewApp(baseModel{}))
 	ts := gothicest.NewTestServer(t, s)
 
 	for _, path := range []string{"/admin/", "/admin/deep/link"} {
@@ -67,12 +66,12 @@ func TestScopeBasePathReachesViews(t *testing.T) {
 }
 
 func TestScopeDocumentDefaults(t *testing.T) {
-	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
-	s.SetDocument(Document{Title: "Root"})
+	s := NewServer(WithLogger(testLogger()))
+	s.SetDocument(gothic.Document{Title: "Root"})
 	admin := s.Scope("/admin")
-	admin.SetDocument(Document{Title: "Admin"})
-	s.MountApp("/", NewApp(baseModel{}))
-	admin.MountApp("/", NewApp(baseModel{}))
+	admin.SetDocument(gothic.Document{Title: "Admin"})
+	s.MountApp("/", gothic.NewApp(baseModel{}))
+	admin.MountApp("/", gothic.NewApp(baseModel{}))
 	ts := gothicest.NewTestServer(t, s)
 
 	if body := ts.Body(ts.Get("/admin/")); !strings.Contains(body, "<title>Admin</title>") {
@@ -84,7 +83,7 @@ func TestScopeDocumentDefaults(t *testing.T) {
 }
 
 func TestScopeRoutesAndAssets(t *testing.T) {
-	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
+	s := NewServer(WithLogger(testLogger()))
 	admin := s.Scope("/admin")
 	admin.Get("/users", func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "users")
@@ -105,7 +104,7 @@ func TestScopeRoutesAndAssets(t *testing.T) {
 }
 
 func TestNestedScopes(t *testing.T) {
-	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
+	s := NewServer(WithLogger(testLogger()))
 	api := s.Scope("/api")
 	v1 := api.Scope("/v1")
 	v1.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
@@ -113,18 +112,18 @@ func TestNestedScopes(t *testing.T) {
 	})
 	ts := gothicest.NewTestServer(t, s)
 
-	res := ts.PostJSON("/api/v1"+cathedral.RPCPrefix+"Ping", map[string]any{"args": []any{}})
+	res := ts.PostJSON("/api/v1"+RPCPrefix+"Ping", map[string]any{"args": []any{}})
 	body := ts.Body(res)
 	if res.StatusCode != http.StatusOK || !strings.Contains(body, `"v1"`) {
 		t.Fatalf("nested rpc = %d %s", res.StatusCode, body)
 	}
-	if body := ts.Body(ts.Get("/api/v1" + RuntimePath)); !strings.Contains(body, "export function") {
+	if body := ts.Body(ts.Get("/api/v1" + gothic.RuntimePath)); !strings.Contains(body, "export function") {
 		t.Fatalf("nested runtime missing")
 	}
 }
 
 func TestScopeMiddlewareIsScoped(t *testing.T) {
-	s := cathedral.NewServer(cathedral.WithLogger(testLogger()))
+	s := NewServer(WithLogger(testLogger()))
 	s.Get("/", func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "root")
 	})

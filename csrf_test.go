@@ -1,9 +1,9 @@
-package cathedral_test
+package cathedral
 
 import (
 	"context"
-	. "github.com/metruzanca/gothic"
-	"github.com/metruzanca/gothic/gothicest"
+	"github.com/metruzanca/cathedral/gothicest"
+	"github.com/metruzanca/gothic"
 	"io"
 	"net/http"
 	"net/url"
@@ -15,7 +15,7 @@ func csrfTestServer(t *testing.T, opts ...CSRFOption) (*gothicest.TestServer, *u
 	t.Helper()
 	s := NewServer(WithLogger(testLogger()), WithCSRF(opts...))
 	s.Get("/", func(w http.ResponseWriter, r *http.Request) {
-		_ = WriteDocument(w, r, Document{Title: "csrf"}, ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		_ = WriteDocument(w, r, gothic.Document{Title: "csrf"}, gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
 			_, err := io.WriteString(w, "ok")
 			return err
 		}))

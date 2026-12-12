@@ -1,4 +1,4 @@
-package cathedral_test
+package cathedral
 
 import (
 	"io"

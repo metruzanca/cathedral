@@ -1,11 +1,11 @@
-package cathedral_test
+package cathedral
 
 import (
 	"context"
 	"encoding/json"
 	"errors"
-	. "github.com/metruzanca/gothic"
-	"github.com/metruzanca/gothic/gothicest"
+	"github.com/metruzanca/cathedral/gothicest"
+	"github.com/metruzanca/gothic"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -50,7 +50,7 @@ func TestDecodeJSON(t *testing.T) {
 				}
 				return
 			}
-			var e *Error
+			var e *gothic.Error
 			if !errors.As(err, &e) {
 				t.Fatalf("error = %v, want *Error", err)
 			}
@@ -62,7 +62,7 @@ func TestDecodeJSON(t *testing.T) {
 }
 
 func TestWriteErrorNegotiation(t *testing.T) {
-	failure := Invalid("validation_failed", "check the form", map[string]string{"title": "required"})
+	failure := gothic.Invalid("validation_failed", "check the form", map[string]string{"title": "required"})
 
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	req.Header.Set("Accept", "application/json")
@@ -97,7 +97,7 @@ func TestUnmarshalArgsReportsBadRequest(t *testing.T) {
 	s := NewServer(WithLogger(testLogger()))
 	s.RegisterProcedure("Greet", func(ctx context.Context, body []byte) (any, error) {
 		var name string
-		if err := UnmarshalArgs(body, &name); err != nil {
+		if err := gothic.UnmarshalArgs(body, &name); err != nil {
 			return nil, err
 		}
 		return "hello " + name, nil

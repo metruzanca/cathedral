@@ -9,26 +9,28 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	cathedral "github.com/metruzanca/cathedral"
 	"github.com/metruzanca/gothic"
 )
 
-// TestServer wraps a Server behind httptest.Server and closes it with the test.
+// rpcPrefix is where the client runtime calls procedures.
+const rpcPrefix = "/_gothic/rpc/"
+
+// TestServer wraps an http.Handler behind httptest.Server and closes it with
+// the test.
 type TestServer struct {
 	*httptest.Server
-	Cathedral *cathedral.Server
 
 	t testing.TB
 }
 
 // NewTestServer starts s on a random port and closes it when the test ends.
-func NewTestServer(t testing.TB, s *cathedral.Server) *TestServer {
+func NewTestServer(t testing.TB, s http.Handler) *TestServer {
 	t.Helper()
 	ts := httptest.NewServer(s)
 	t.Cleanup(ts.Close)
 	client := ts.Client()
 	client.Jar, _ = cookiejar.New(nil)
-	return &TestServer{Server: ts, Cathedral: s, t: t}
+	return &TestServer{Server: ts, t: t}
 }
 
 // Do sends req and fails the test on a transport error.
@@ -78,7 +80,7 @@ func (ts *TestServer) Call(name string, args ...any) (json.RawMessage, error) {
 	if args == nil {
 		args = []any{}
 	}
-	res := ts.PostJSON(cathedral.RPCPrefix+name, map[string]any{"args": args})
+	res := ts.PostJSON(rpcPrefix+name, map[string]any{"args": args})
 	defer res.Body.Close()
 
 	var payload struct {

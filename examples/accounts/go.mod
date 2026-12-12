@@ -3,7 +3,7 @@ module github.com/metruzanca/cathedral/examples/accounts
 go 1.26.0
 
 require (
-	github.com/metruzanca/gothic v0.5.1-0.20261211202829-ba62597d181d
+	github.com/metruzanca/gothic v0.5.1-0.20261212173814-247db12cab79
 	modernc.org/sqlite v1.61.0
 )
 
