@@ -3,9 +3,10 @@
 package main
 
 import (
-	cathedral "github.com/metruzanca/cathedral"
 	"log"
 	"os"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/gothic"
 )

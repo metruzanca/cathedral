@@ -1,12 +1,13 @@
 package main
 
 import (
-	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/gothic"
 )
@@ -31,7 +32,7 @@ func get(t *testing.T, url string) string {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	return string(body)
 }
 
@@ -42,7 +43,7 @@ func post(t *testing.T, url, args string) (int, string) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	return res.StatusCode, string(body)
 }
 

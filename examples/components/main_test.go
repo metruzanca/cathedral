@@ -1,12 +1,13 @@
 package main
 
 import (
-	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/gothic"
 )
@@ -22,7 +23,7 @@ func TestComponentsApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	html := string(body)
 	for _, want := range []string{
 		`data-gothic-root="app"`,
@@ -44,7 +45,7 @@ func TestComponentsApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	js, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	for _, want := range []string{
 		`text(root, "0", (model.Count));`,
 		`on(node, "1", "click", (event) => dispatch({tag: "RepeatClicked", Text: (item)}));`,

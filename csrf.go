@@ -7,10 +7,11 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
-	gothic "github.com/metruzanca/gothic"
 	"net/http"
 	"strings"
 	"time"
+
+	gothic "github.com/metruzanca/gothic"
 )
 
 // CSRF defaults.

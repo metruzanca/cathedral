@@ -1,13 +1,14 @@
 package main
 
 import (
-	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
+
+	cathedral "github.com/metruzanca/cathedral"
 )
 
 func TestRouterDeepLinks(t *testing.T) {
@@ -32,7 +33,7 @@ func TestRouterDeepLinks(t *testing.T) {
 			t.Fatal(err)
 		}
 		body, _ := io.ReadAll(res.Body)
-		res.Body.Close()
+		_ = res.Body.Close()
 		if res.StatusCode != http.StatusOK {
 			t.Fatalf("GET %s = %d", tc.path, res.StatusCode)
 		}
@@ -49,7 +50,7 @@ func TestRouterDeepLinks(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	hello := regexp.MustCompile(`<!--.*?-->`).ReplaceAllString(string(body), "")
 	if !strings.Contains(hello, "Hello, Ada") {
 		t.Errorf("hello page did not extract the path parameter\n\n%s", hello)
@@ -63,7 +64,7 @@ func TestRouterDeepLinks(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ = io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	stripped := regexp.MustCompile(`<!--.*?-->`).ReplaceAllString(string(body), "")
 	if !strings.Contains(stripped, "No route for /missing.") {
 		t.Errorf("missing page did not render the path\n\n%s", stripped)
@@ -81,7 +82,7 @@ func TestRouterModule(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	js := string(body)
 	for _, want := range []string{
 		`routeClick`,

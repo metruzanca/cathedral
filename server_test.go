@@ -2,12 +2,13 @@ package cathedral
 
 import (
 	"context"
-	gothic "github.com/metruzanca/gothic"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	gothic "github.com/metruzanca/gothic"
 )
 
 func TestServerServesRuntimeModuleAndRPC(t *testing.T) {
@@ -31,7 +32,7 @@ func TestServerServesRuntimeModuleAndRPC(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	if res.StatusCode != http.StatusOK || string(body) != "hello" {
 		t.Fatalf("GET / = %d %q", res.StatusCode, body)
 	}
@@ -41,7 +42,7 @@ func TestServerServesRuntimeModuleAndRPC(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ = io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	if res.StatusCode != http.StatusOK || !strings.Contains(string(body), "export function signal") {
 		t.Fatalf("runtime.js = %d %q", res.StatusCode, body)
 	}
@@ -54,7 +55,7 @@ func TestServerServesRuntimeModuleAndRPC(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ = io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	if res.StatusCode != http.StatusOK || string(body) != "export const x = 1;\n" {
 		t.Fatalf("module = %d %q", res.StatusCode, body)
 	}
@@ -67,7 +68,7 @@ func TestServerServesRuntimeModuleAndRPC(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ = io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	if res.StatusCode != http.StatusOK || !strings.Contains(string(body), `"pong"`) {
 		t.Fatalf("rpc = %d %q", res.StatusCode, body)
 	}
@@ -77,7 +78,7 @@ func TestServerServesRuntimeModuleAndRPC(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ = io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	if res.StatusCode != http.StatusNotFound || !strings.Contains(string(body), "unknown procedure") {
 		t.Fatalf("missing rpc = %d %q", res.StatusCode, body)
 	}
@@ -108,7 +109,7 @@ func TestMountAppCatchAll(t *testing.T) {
 			t.Fatal(err)
 		}
 		body, _ := io.ReadAll(res.Body)
-		res.Body.Close()
+		_ = res.Body.Close()
 		if res.StatusCode != http.StatusOK || !strings.Contains(string(body), "<body>\n"+path+"\n</body>") {
 			t.Fatalf("GET %s = %d %q", path, res.StatusCode, body)
 		}
@@ -125,7 +126,7 @@ func TestServerServesNoDefaultAssets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	res.Body.Close()
+	_ = res.Body.Close()
 	if res.StatusCode != http.StatusNotFound {
 		t.Fatalf("GET /_gothic/og.png = %d, want 404", res.StatusCode)
 	}
@@ -149,7 +150,7 @@ func TestMountAppDocumentOptions(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	out := string(body)
 	for _, want := range []string{
 		"<!doctype html>",
@@ -179,7 +180,7 @@ func TestMountAppRenderError(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	if res.StatusCode != http.StatusInternalServerError {
 		t.Fatalf("status = %d, want 500", res.StatusCode)
 	}

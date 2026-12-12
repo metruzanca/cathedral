@@ -3,11 +3,12 @@ package cathedral
 import (
 	"encoding/json"
 	"errors"
-	gothic "github.com/metruzanca/gothic"
 	"io"
 	"mime"
 	"net/http"
 	"strings"
+
+	gothic "github.com/metruzanca/gothic"
 )
 
 // DefaultMaxBodyBytes is the body limit for procedures and DecodeJSON.

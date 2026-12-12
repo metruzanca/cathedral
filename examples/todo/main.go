@@ -7,11 +7,12 @@ import (
 	"database/sql"
 	_ "embed"
 	"errors"
-	cathedral "github.com/metruzanca/cathedral"
 	"log"
 	"net/http"
 	"os"
 	"strings"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/gothic"
 	_ "modernc.org/sqlite"
@@ -38,7 +39,7 @@ func openStore(path string) (*store, error) {
 			completed INTEGER NOT NULL DEFAULT 0
 		)
 	`); err != nil {
-		db.Close()
+		_ = db.Close()
 		return nil, err
 	}
 	return &store{db: db}, nil
@@ -53,7 +54,7 @@ func (s *store) list(ctx context.Context) (TodoData, error) {
 	if err != nil {
 		return TodoData{}, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	todos := make([]Todo, 0)
 	active := 0
@@ -170,7 +171,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer st.close()
+	defer func() { _ = st.close() }()
 
 	addr := ":8080"
 	if port := os.Getenv("PORT"); port != "" {

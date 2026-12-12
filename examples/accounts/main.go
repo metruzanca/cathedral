@@ -10,7 +10,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"errors"
-	cathedral "github.com/metruzanca/cathedral"
 	"html"
 	"io"
 	"log"
@@ -19,6 +18,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/cathedral/auth"
 	"github.com/metruzanca/cathedral/auth/gsession"
@@ -48,7 +49,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 
 	s, err := newServer(db)
 	if err != nil {

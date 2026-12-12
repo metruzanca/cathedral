@@ -2,13 +2,14 @@ package cathedral
 
 import (
 	"context"
-	"github.com/metruzanca/cathedral/gothicest"
-	"github.com/metruzanca/gothic"
 	"io"
 	"net/http"
 	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/metruzanca/cathedral/gothicest"
+	"github.com/metruzanca/gothic"
 )
 
 func csrfTestServer(t *testing.T, opts ...CSRFOption) (*gothicest.TestServer, *url.URL) {

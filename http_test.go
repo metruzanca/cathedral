@@ -4,12 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/metruzanca/cathedral/gothicest"
-	"github.com/metruzanca/gothic"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/metruzanca/cathedral/gothicest"
+	"github.com/metruzanca/gothic"
 )
 
 func TestDecodeJSON(t *testing.T) {

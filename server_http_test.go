@@ -229,7 +229,7 @@ func TestServeShutdown(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	if res.StatusCode != http.StatusOK || string(body) != "ok" {
 		t.Fatalf("GET = %d %q", res.StatusCode, body)
 	}

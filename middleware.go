@@ -5,13 +5,14 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	gothic "github.com/metruzanca/gothic"
 	"log/slog"
 	"net"
 	"net/http"
 	"runtime/debug"
 	"strings"
 	"time"
+
+	gothic "github.com/metruzanca/gothic"
 )
 
 type requestIDKey struct{}

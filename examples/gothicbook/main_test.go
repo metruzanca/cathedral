@@ -2,13 +2,14 @@ package main
 
 import (
 	"fmt"
-	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
+
+	cathedral "github.com/metruzanca/cathedral"
 )
 
 func getPage(t *testing.T, url string) string {
@@ -18,7 +19,7 @@ func getPage(t *testing.T, url string) string {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	if res.StatusCode != http.StatusOK {
 		t.Fatalf("GET %s = %d", url, res.StatusCode)
 	}
@@ -160,7 +161,7 @@ func postRPC(t *testing.T, base, name, args string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
 		data, _ := io.ReadAll(res.Body)
 		t.Fatalf("%s returned %d: %s", name, res.StatusCode, data)

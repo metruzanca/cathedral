@@ -5,10 +5,11 @@ package main
 import (
 	"context"
 	"errors"
-	cathedral "github.com/metruzanca/cathedral"
 	"log"
 	"net/http"
 	"os"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/gothic"
 )

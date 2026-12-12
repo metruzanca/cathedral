@@ -3,12 +3,13 @@ package auth
 import (
 	"context"
 	"errors"
-	cathedral "github.com/metruzanca/cathedral"
 	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
 	"time"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/gothic"
 )

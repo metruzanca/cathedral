@@ -3,7 +3,6 @@ package auth_test
 import (
 	"context"
 	"errors"
-	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"log/slog"
 	"net/http"
@@ -11,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/cathedral/auth"
 	"github.com/metruzanca/cathedral/auth/gsession"

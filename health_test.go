@@ -3,13 +3,14 @@ package cathedral
 import (
 	"context"
 	"errors"
-	"github.com/metruzanca/cathedral/gothicest"
-	"github.com/metruzanca/gothic"
 	"log/slog"
 	"net/http"
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/metruzanca/cathedral/gothicest"
+	"github.com/metruzanca/gothic"
 )
 
 func TestHealthEndpoints(t *testing.T) {

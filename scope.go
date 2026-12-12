@@ -1,8 +1,9 @@
 package cathedral
 
 import (
-	gothic "github.com/metruzanca/gothic"
 	"strings"
+
+	gothic "github.com/metruzanca/gothic"
 )
 
 // Scope creates a child server mounted below prefix. The child shares the

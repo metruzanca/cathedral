@@ -3,13 +3,14 @@ package oauth_test
 import (
 	"context"
 	"errors"
-	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
 	"testing"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/coreos/go-oidc/v3/oidc"
 	"golang.org/x/oauth2"

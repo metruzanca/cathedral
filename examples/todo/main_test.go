@@ -5,13 +5,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
+
+	cathedral "github.com/metruzanca/cathedral"
 )
 
 func TestTodoApp(t *testing.T) {
@@ -40,7 +41,7 @@ func TestTodoApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	html := string(body)
 	for _, want := range []string{
 		`<!doctype html>`,
@@ -70,7 +71,7 @@ func TestTodoApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	css, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	if !strings.Contains(string(css), ".todoapp") || !strings.Contains(string(css), ".hidden") {
 		t.Fatalf("css response is not TodoMVC CSS")
 	}
@@ -80,7 +81,7 @@ func TestTodoApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	js, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	for _, want := range []string{
 		`import { attr, classToggle, entries, focus, ifBlock, len, list, on, px, readState, scroll, rpc, routeParams, text, virtualRowsWindow, virtualVariableWindow, virtualWindow, mergeDevState, readDevState, writeDevState }`,
 		`window.addEventListener("popstate"`,
@@ -136,7 +137,7 @@ func TestTodoApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ = io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	if !strings.Contains(string(body), "shared item") {
 		t.Fatalf("shared list missing added todo\n\n%s", body)
 	}
@@ -171,7 +172,7 @@ func postRPC(t *testing.T, base, name, args string) []byte {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	data, _ := io.ReadAll(res.Body)
 	if res.StatusCode != http.StatusOK {
 		t.Fatalf("%s returned %d: %s", name, res.StatusCode, data)

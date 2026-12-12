@@ -2,10 +2,11 @@ package oauth
 
 import (
 	"errors"
-	cathedral "github.com/metruzanca/cathedral"
 	"net/http"
 	"net/url"
 	"time"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/coreos/go-oidc/v3/oidc"
 	"golang.org/x/oauth2"

@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
-	gothic "github.com/metruzanca/gothic"
 	"mime"
 	"net/http"
 	"path"
 	"time"
+
+	gothic "github.com/metruzanca/gothic"
 )
 
 const defaultAssetCacheControl = "public, max-age=3600"

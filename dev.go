@@ -2,11 +2,10 @@ package cathedral
 
 import (
 	"encoding/json"
-	"fmt"
-	gothic "github.com/metruzanca/gothic"
 	"net/http"
 	"os"
-	"strings"
+
+	gothic "github.com/metruzanca/gothic"
 )
 
 // Development paths. They are only served when GOTHIC_DEV is set.
@@ -54,18 +53,6 @@ func writeDevReady(addr string) {
 		return
 	}
 	_ = os.WriteFile(path, data, 0o644)
-}
-
-// writeDevScripts appends the dev flag and the dev client to the document.
-func writeDevScripts(b *strings.Builder, r *http.Request) {
-	fmt.Fprintf(b, "<script>window.__gothicDev=Object.assign(window.__gothicDev||{},{build:%q})</script>\n", os.Getenv("GOTHIC_DEV_BUILD"))
-	src := DevClientPath
-	if r != nil {
-		if base := gothic.BasePath(r.Context()); base != "" {
-			src = strings.TrimSuffix(base, "/") + src
-		}
-	}
-	fmt.Fprintf(b, "<script type=\"module\" src=%q></script>\n", src)
 }
 
 // devNoStore keeps dev responses from being cached across rebuilds.

@@ -263,7 +263,7 @@ func getJSON(ctx context.Context, client *http.Client, endpoint, token string, o
 	if err != nil {
 		return err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
 		body, _ := io.ReadAll(io.LimitReader(res.Body, 512))
 		return fmt.Errorf("auth/oauth: %s returned %d: %s", endpoint, res.StatusCode, strings.TrimSpace(string(body)))

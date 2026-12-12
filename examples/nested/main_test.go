@@ -1,12 +1,13 @@
 package main
 
 import (
-	cathedral "github.com/metruzanca/cathedral"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/gothic"
 )
@@ -22,7 +23,7 @@ func TestNestedApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	html := string(body)
 	for _, want := range []string{
 		`data-gothic-root="app"`,
@@ -51,7 +52,7 @@ func TestNestedApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	js, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	for _, want := range []string{
 		`const c0 = mountCounter(c0Node, {Label: "static", OnPick: {tag: "PickedChild", Label: "static"}}, emit);`,
 		`createCounter("c1", {Label: "branch", OnPick: {tag: "PickedChild", Label: "branch"}})`,
@@ -72,7 +73,7 @@ func TestNestedApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	appJS, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	for _, want := range []string{
 		`from "./app_components_gothic.js"`,
 		`mountDashboard`,

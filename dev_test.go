@@ -3,13 +3,14 @@ package cathedral
 import (
 	"context"
 	"encoding/json"
-	gothic "github.com/metruzanca/gothic"
 	"io"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	gothic "github.com/metruzanca/gothic"
 )
 
 func TestWriteDocumentInjectsDevClient(t *testing.T) {

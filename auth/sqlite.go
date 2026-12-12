@@ -100,7 +100,7 @@ func (s *SQLiteStore) CreateAccountWithPassword(ctx context.Context, in NewAccou
 	if err != nil {
 		return Account{}, err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO gothic_accounts (id, email, name, created_at) VALUES (?, ?, ?, ?)`,
 		account.ID, nullableEmail(account.Email), account.Name, account.CreatedAt.Unix(),
@@ -173,7 +173,7 @@ func (s *SQLiteStore) CreateAccountWithIdentity(ctx context.Context, in NewAccou
 	if err != nil {
 		return Account{}, err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO gothic_accounts (id, email, name, created_at) VALUES (?, ?, ?, ?)`,
 		account.ID, nullableEmail(account.Email), account.Name, account.CreatedAt.Unix(),
@@ -219,7 +219,7 @@ func (s *SQLiteStore) IdentitiesByAccount(ctx context.Context, accountID string)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	identities := make([]Identity, 0)
 	for rows.Next() {
 		identity, err := scanIdentity(rows)
@@ -319,7 +319,7 @@ func (s *SQLiteStore) APIKeysByAccount(ctx context.Context, accountID string) ([
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	keys := make([]APIKey, 0)
 	for rows.Next() {
 		key, err := scanAPIKey(rows)

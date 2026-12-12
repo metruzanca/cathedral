@@ -7,11 +7,12 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"encoding/hex"
-	cathedral "github.com/metruzanca/cathedral"
 	"log"
 	"net/http"
 	"os"
 	"sync/atomic"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/gothic"
 )

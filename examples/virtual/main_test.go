@@ -23,7 +23,7 @@ func TestVirtualListSSR(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	html := string(body)
 	for _, want := range []string{
 		`data-gothic-root="app"`,
@@ -61,7 +61,7 @@ func TestVirtualListModules(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
+	_ = res.Body.Close()
 	appJS := string(body)
 	for _, want := range []string{
 		`virtualWindow(`,

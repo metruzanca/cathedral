@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	gothic "github.com/metruzanca/gothic"
 	"io"
 	"log/slog"
 	"net"
@@ -13,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	gothic "github.com/metruzanca/gothic"
 
 	"github.com/go-chi/chi/v5"
 )

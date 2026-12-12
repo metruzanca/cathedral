@@ -4,10 +4,11 @@ package main
 
 import (
 	_ "embed"
-	cathedral "github.com/metruzanca/cathedral"
 	"log"
 	"net/http"
 	"os"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/gothic"
 )

@@ -4,10 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	cathedral "github.com/metruzanca/cathedral"
 	"net/http"
 	"net/url"
 	"strings"
+
+	cathedral "github.com/metruzanca/cathedral"
 
 	"github.com/metruzanca/gothic"
 )

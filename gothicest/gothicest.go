@@ -65,7 +65,7 @@ func (ts *TestServer) PostJSON(path string, body any) *http.Response {
 // Body reads and closes the response body, failing the test on a read error.
 func (ts *TestServer) Body(res *http.Response) string {
 	ts.t.Helper()
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	data, err := io.ReadAll(res.Body)
 	if err != nil {
 		ts.t.Fatalf("read body: %v", err)
@@ -81,7 +81,7 @@ func (ts *TestServer) Call(name string, args ...any) (json.RawMessage, error) {
 		args = []any{}
 	}
 	res := ts.PostJSON(rpcPrefix+name, map[string]any{"args": args})
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	var payload struct {
 		Result json.RawMessage `json:"result"`

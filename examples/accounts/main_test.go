@@ -17,7 +17,7 @@ func newTestServer(t *testing.T) *gothicest.TestServer {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { db.Close() })
+	t.Cleanup(func() { _ = db.Close() })
 	s, err := newServer(db)
 	if err != nil {
 		t.Fatal(err)

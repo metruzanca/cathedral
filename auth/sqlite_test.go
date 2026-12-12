@@ -17,7 +17,7 @@ func TestSQLiteIdentityStore(t *testing.T) {
 		t.Fatal(err)
 	}
 	db.SetMaxOpenConns(1)
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 	store, err := auth.NewSQLiteStore(db)
 	if err != nil {
 		t.Fatal(err)
@@ -78,7 +78,7 @@ func TestSQLiteStore(t *testing.T) {
 		t.Fatal(err)
 	}
 	db.SetMaxOpenConns(1)
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 	store, err := auth.NewSQLiteStore(db)
 	if err != nil {
 		t.Fatal(err)

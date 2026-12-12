@@ -2,12 +2,13 @@ package cathedral
 
 import (
 	"context"
-	"github.com/metruzanca/cathedral/gothicest"
-	"github.com/metruzanca/gothic"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/metruzanca/cathedral/gothicest"
+	"github.com/metruzanca/gothic"
 )
 
 type baseModel struct{}
