@@ -33,7 +33,7 @@ const (
 type Server struct {
 	mux        *chi.Mux
 	mu         sync.RWMutex
-	procedures map[string]gothic.ProcedureFunc
+	procedures map[string]gothic.Procedure
 
 	docMu sync.RWMutex
 	doc   gothic.Document
@@ -78,7 +78,7 @@ type Server struct {
 func NewServer(opts ...Option) *Server {
 	s := &Server{
 		mux:                  chi.NewRouter(),
-		procedures:           map[string]gothic.ProcedureFunc{},
+		procedures:           map[string]gothic.Procedure{},
 		doc:                  gothic.DefaultDocument(),
 		logger:               slog.Default(),
 		addr:                 ":8080",
@@ -207,10 +207,10 @@ func (s *Server) MountApp(pattern string, app *gothic.App, opts ...gothic.AppOpt
 
 // RegisterProcedure registers a server procedure. Generated code calls this
 // from a file-level registrar.
-func (s *Server) RegisterProcedure(name string, fn gothic.ProcedureFunc) {
+func (s *Server) RegisterProcedure(p gothic.Procedure) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.procedures[name] = fn
+	s.procedures[p.Name] = p
 }
 
 // ServeHTTP implements http.Handler.
@@ -278,7 +278,7 @@ func (s *Server) handleRPC(w http.ResponseWriter, r *http.Request, path string) 
 		return
 	}
 	s.mu.RLock()
-	fn, ok := s.procedures[name]
+	procedure, ok := s.procedures[name]
 	s.mu.RUnlock()
 	if !ok {
 		writeErrorJSON(w, gothic.NotFound("unknown procedure"))
@@ -294,7 +294,16 @@ func (s *Server) handleRPC(w http.ResponseWriter, r *http.Request, path string) 
 		writeErrorJSON(w, gothic.BadRequest(err.Error()))
 		return
 	}
-	result, err := fn(gothic.WithRequest(r.Context(), r), body)
+	var args any
+	if procedure.Bind != nil {
+		args, err = procedure.Bind(body)
+		if err != nil {
+			s.logError(r, err)
+			writeErrorJSON(w, asError(err))
+			return
+		}
+	}
+	result, err := procedure.Run(gothic.WithRequest(r.Context(), r), args)
 	if err != nil {
 		s.logError(r, err)
 		writeErrorJSON(w, asError(err))

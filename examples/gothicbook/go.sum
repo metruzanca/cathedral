@@ -1,6 +1,6 @@
 github.com/go-chi/chi/v5 v5.5.0 h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=
 github.com/go-chi/chi/v5 v5.5.0/go.mod h1:d1IG7GtKPSjPyBP365PH8sAGVHk3qfB/IhjFNRH1wWM=
-github.com/metruzanca/gothic v0.5.1-0.20261212173814-247db12cab79 h1:2uVQsuzInUYIpXWR2iUZMGmbrb5rVLqT1dUOnrIdSTc=
-github.com/metruzanca/gothic v0.5.1-0.20261212173814-247db12cab79/go.mod h1:TOYOplwohP3Nm26+/Wt7XMJJx4YuQ+87W8tR9Z9L6No=
+github.com/metruzanca/gothic v0.5.1-0.20261213013120-936450db43e6 h1:HbOLntXHcp6QLT7esSHggPnr/h1dDd+ZEWWSh7IWhzM=
+github.com/metruzanca/gothic v0.5.1-0.20261213013120-936450db43e6/go.mod h1:TOYOplwohP3Nm26+/Wt7XMJJx4YuQ+87W8tR9Z9L6No=
 github.com/metruzanca/gothic/ui v0.4.0 h1:6LK9tnk3tU0+poUHxYVzTA5OSsnwqR3BIYY4H3/jfSM=
 github.com/metruzanca/gothic/ui v0.4.0/go.mod h1:vn7v7/lqKaLV637I3FVupv6plykwNtMv9emFc6MFn0U=

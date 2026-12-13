@@ -27,7 +27,7 @@ func csrfTestServer(t *testing.T, opts ...CSRFOption) (*gothicest.TestServer, *u
 	s.Post("/hooks/github", func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "hook")
 	})
-	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "pong", nil
 	})
 	ts := gothicest.NewTestServer(t, s)

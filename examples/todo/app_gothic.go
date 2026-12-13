@@ -99,11 +99,16 @@ type LocationChanged struct {
 	Hash  string
 }
 
+type SetTodoTitleArgs struct {
+	ID    int64
+	Title string
+}
+
 type Procedures interface {
 	gothic.RPCService
 	ListTodos(ctx context.Context) (TodoData, error)
 	AddTodo(ctx context.Context, title string) error
-	SetTodoTitle(ctx context.Context, id int64, title string) error
+	SetTodoTitle(ctx context.Context, args SetTodoTitleArgs) error
 	ToggleTodo(ctx context.Context, id int64) error
 	SetAllCompleted(ctx context.Context, completed bool) error
 	DeleteTodo(ctx context.Context, id int64) error
@@ -191,7 +196,7 @@ func (m Model) Update(msg gothic.Msg) (gothic.Model, gothic.Cmd) {
 			}
 		}
 		return m, func() gothic.Msg {
-			err := SetTodoTitle(id, title)
+			err := SetTodoTitle(SetTodoTitleArgs{ID: id, Title: title})
 			if err != nil {
 				return TodoFailed{Message: err.Error()}
 			}
@@ -818,65 +823,100 @@ func init() {
 
 // RegisterProcedures registers the declared procedures with reg.
 func RegisterProcedures(reg gothic.ProcedureRegistrar, impl Procedures) {
-	reg.RegisterProcedure("ListTodos", func(ctx context.Context, body []byte) (any, error) {
-		return impl.ListTodos(ctx)
+	reg.RegisterProcedure(gothic.Procedure{
+		Name: "ListTodos",
+		Run: func(ctx context.Context, args any) (any, error) {
+			return impl.ListTodos(ctx)
+		},
 	})
-	reg.RegisterProcedure("AddTodo", func(ctx context.Context, body []byte) (any, error) {
-		var arg0 string
-		if err := gothic.UnmarshalArgs(body, &arg0); err != nil {
-			return nil, err
-		}
-		if err := impl.AddTodo(ctx, arg0); err != nil {
-			return nil, err
-		}
-		return nil, nil
+	reg.RegisterProcedure(gothic.Procedure{
+		Name: "AddTodo",
+		Bind: func(body []byte) (any, error) {
+			var args string
+			if err := gothic.UnmarshalArg(body, &args); err != nil {
+				return nil, err
+			}
+			return &args, nil
+		},
+		Run: func(ctx context.Context, args any) (any, error) {
+			if err := impl.AddTodo(ctx, *(args.(*string))); err != nil {
+				return nil, err
+			}
+			return nil, nil
+		},
 	})
-	reg.RegisterProcedure("SetTodoTitle", func(ctx context.Context, body []byte) (any, error) {
-		var arg0 int64
-		var arg1 string
-		if err := gothic.UnmarshalArgs(body, &arg0, &arg1); err != nil {
-			return nil, err
-		}
-		if err := impl.SetTodoTitle(ctx, arg0, arg1); err != nil {
-			return nil, err
-		}
-		return nil, nil
+	reg.RegisterProcedure(gothic.Procedure{
+		Name: "SetTodoTitle",
+		Bind: func(body []byte) (any, error) {
+			var args SetTodoTitleArgs
+			if err := gothic.UnmarshalArg(body, &args); err != nil {
+				return nil, err
+			}
+			return &args, nil
+		},
+		Run: func(ctx context.Context, args any) (any, error) {
+			if err := impl.SetTodoTitle(ctx, *(args.(*SetTodoTitleArgs))); err != nil {
+				return nil, err
+			}
+			return nil, nil
+		},
 	})
-	reg.RegisterProcedure("ToggleTodo", func(ctx context.Context, body []byte) (any, error) {
-		var arg0 int64
-		if err := gothic.UnmarshalArgs(body, &arg0); err != nil {
-			return nil, err
-		}
-		if err := impl.ToggleTodo(ctx, arg0); err != nil {
-			return nil, err
-		}
-		return nil, nil
+	reg.RegisterProcedure(gothic.Procedure{
+		Name: "ToggleTodo",
+		Bind: func(body []byte) (any, error) {
+			var args int64
+			if err := gothic.UnmarshalArg(body, &args); err != nil {
+				return nil, err
+			}
+			return &args, nil
+		},
+		Run: func(ctx context.Context, args any) (any, error) {
+			if err := impl.ToggleTodo(ctx, *(args.(*int64))); err != nil {
+				return nil, err
+			}
+			return nil, nil
+		},
 	})
-	reg.RegisterProcedure("SetAllCompleted", func(ctx context.Context, body []byte) (any, error) {
-		var arg0 bool
-		if err := gothic.UnmarshalArgs(body, &arg0); err != nil {
-			return nil, err
-		}
-		if err := impl.SetAllCompleted(ctx, arg0); err != nil {
-			return nil, err
-		}
-		return nil, nil
+	reg.RegisterProcedure(gothic.Procedure{
+		Name: "SetAllCompleted",
+		Bind: func(body []byte) (any, error) {
+			var args bool
+			if err := gothic.UnmarshalArg(body, &args); err != nil {
+				return nil, err
+			}
+			return &args, nil
+		},
+		Run: func(ctx context.Context, args any) (any, error) {
+			if err := impl.SetAllCompleted(ctx, *(args.(*bool))); err != nil {
+				return nil, err
+			}
+			return nil, nil
+		},
 	})
-	reg.RegisterProcedure("DeleteTodo", func(ctx context.Context, body []byte) (any, error) {
-		var arg0 int64
-		if err := gothic.UnmarshalArgs(body, &arg0); err != nil {
-			return nil, err
-		}
-		if err := impl.DeleteTodo(ctx, arg0); err != nil {
-			return nil, err
-		}
-		return nil, nil
+	reg.RegisterProcedure(gothic.Procedure{
+		Name: "DeleteTodo",
+		Bind: func(body []byte) (any, error) {
+			var args int64
+			if err := gothic.UnmarshalArg(body, &args); err != nil {
+				return nil, err
+			}
+			return &args, nil
+		},
+		Run: func(ctx context.Context, args any) (any, error) {
+			if err := impl.DeleteTodo(ctx, *(args.(*int64))); err != nil {
+				return nil, err
+			}
+			return nil, nil
+		},
 	})
-	reg.RegisterProcedure("ClearCompleted", func(ctx context.Context, body []byte) (any, error) {
-		if err := impl.ClearCompleted(ctx); err != nil {
-			return nil, err
-		}
-		return nil, nil
+	reg.RegisterProcedure(gothic.Procedure{
+		Name: "ClearCompleted",
+		Run: func(ctx context.Context, args any) (any, error) {
+			if err := impl.ClearCompleted(ctx); err != nil {
+				return nil, err
+			}
+			return nil, nil
+		},
 	})
 }
 
@@ -886,27 +926,27 @@ func ListTodos() (TodoData, error) {
 }
 
 // AddTodo is the client-side stub for the AddTodo procedure.
-func AddTodo(title string) error {
+func AddTodo(args string) error {
 	panic("gothic: AddTodo is a client-only procedure")
 }
 
 // SetTodoTitle is the client-side stub for the SetTodoTitle procedure.
-func SetTodoTitle(id int64, title string) error {
+func SetTodoTitle(args SetTodoTitleArgs) error {
 	panic("gothic: SetTodoTitle is a client-only procedure")
 }
 
 // ToggleTodo is the client-side stub for the ToggleTodo procedure.
-func ToggleTodo(id int64) error {
+func ToggleTodo(args int64) error {
 	panic("gothic: ToggleTodo is a client-only procedure")
 }
 
 // SetAllCompleted is the client-side stub for the SetAllCompleted procedure.
-func SetAllCompleted(completed bool) error {
+func SetAllCompleted(args bool) error {
 	panic("gothic: SetAllCompleted is a client-only procedure")
 }
 
 // DeleteTodo is the client-side stub for the DeleteTodo procedure.
-func DeleteTodo(id int64) error {
+func DeleteTodo(args int64) error {
 	panic("gothic: DeleteTodo is a client-only procedure")
 }
 

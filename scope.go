@@ -25,7 +25,7 @@ func (s *Server) Scope(prefix string) *Server {
 	root := s.rootServer()
 	child := &Server{
 		mux:                  root.mux,
-		procedures:           map[string]gothic.ProcedureFunc{},
+		procedures:           map[string]gothic.Procedure{},
 		doc:                  s.document(),
 		logger:               s.logger,
 		addr:                 s.addr,

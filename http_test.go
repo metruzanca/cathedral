@@ -96,7 +96,7 @@ func TestWriteErrorNegotiation(t *testing.T) {
 
 func TestUnmarshalArgsReportsBadRequest(t *testing.T) {
 	s := NewServer(WithLogger(testLogger()))
-	s.RegisterProcedure("Greet", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Greet", func(ctx context.Context, body []byte) (any, error) {
 		var name string
 		if err := gothic.UnmarshalArgs(body, &name); err != nil {
 			return nil, err

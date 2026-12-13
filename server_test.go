@@ -14,7 +14,7 @@ import (
 func TestServerServesRuntimeModuleAndRPC(t *testing.T) {
 	s := NewServer()
 	gothic.RegisterModule("/_gothic/modules/test.js", []byte("export const x = 1;\n"))
-	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "pong", nil
 	})
 	s.Get("/", func(w http.ResponseWriter, r *http.Request) {

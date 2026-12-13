@@ -1,4 +1,4 @@
-//go:generate go run ../../cmd/gothic generate .
+//go:generate go run github.com/metruzanca/gothic/cmd/gothic generate .
 
 package main
 
@@ -142,8 +142,8 @@ func (p procedures) AddTodo(ctx context.Context, title string) error {
 	return p.store.add(ctx, title)
 }
 
-func (p procedures) SetTodoTitle(ctx context.Context, id int64, title string) error {
-	return p.store.setTitle(ctx, id, title)
+func (p procedures) SetTodoTitle(ctx context.Context, args SetTodoTitleArgs) error {
+	return p.store.setTitle(ctx, args.ID, args.Title)
 }
 
 func (p procedures) ToggleTodo(ctx context.Context, id int64) error {

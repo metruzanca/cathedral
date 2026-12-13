@@ -78,7 +78,7 @@ func TestPagesGeneratedModules(t *testing.T) {
 
 	components := get(t, ts.URL+"/_gothic/modules/app_components_gothic.js")
 	for _, want := range []string{
-		`const Greeting = (...args) => rpc("Greeting", ...args);`,
+		`const Greeting = (args) => rpc("Greeting", args);`,
 		`text = await Greeting(name);`,
 		`const loaded = await rpc("__gothic_load_CounterPage");`,
 		`load().then(() => { if (alive) run(init()); });`,

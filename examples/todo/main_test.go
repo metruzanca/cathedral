@@ -92,7 +92,7 @@ func TestTodoApp(t *testing.T) {
 		`event.key === "Enter"`,
 		`event.key === "Escape"`,
 		`await AddTodo(title)`,
-		`await SetTodoTitle(id, title)`,
+		`await SetTodoTitle({tag: "SetTodoTitleArgs", ID: id, Title: title})`,
 		`await ToggleTodo(id)`,
 		`await SetAllCompleted(checked)`,
 	} {
@@ -107,7 +107,7 @@ func TestTodoApp(t *testing.T) {
 		t.Fatalf("after add: %#v", data)
 	}
 
-	postRPC(t, ts.URL, "SetTodoTitle", `[1,"updated title"]`)
+	postRPC(t, ts.URL, "SetTodoTitle", `[{"ID":1,"Title":"updated title"}]`)
 	data = mustList(t, ts.URL)
 	if data.Todos[0].Title != "updated title" {
 		t.Fatalf("after title edit: %#v", data.Todos[0])

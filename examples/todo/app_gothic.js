@@ -2,13 +2,13 @@
 
 import { attr, classToggle, entries, focus, ifBlock, len, list, on, px, readState, scroll, rpc, routeParams, text, virtualRowsWindow, virtualVariableWindow, virtualWindow, mergeDevState, readDevState, writeDevState } from "../runtime.js";
 
-const ListTodos = (...args) => rpc("ListTodos", ...args);
-const AddTodo = (...args) => rpc("AddTodo", ...args);
-const SetTodoTitle = (...args) => rpc("SetTodoTitle", ...args);
-const ToggleTodo = (...args) => rpc("ToggleTodo", ...args);
-const SetAllCompleted = (...args) => rpc("SetAllCompleted", ...args);
-const DeleteTodo = (...args) => rpc("DeleteTodo", ...args);
-const ClearCompleted = (...args) => rpc("ClearCompleted", ...args);
+const ListTodos = () => rpc("ListTodos");
+const AddTodo = (args) => rpc("AddTodo", args);
+const SetTodoTitle = (args) => rpc("SetTodoTitle", args);
+const ToggleTodo = (args) => rpc("ToggleTodo", args);
+const SetAllCompleted = (args) => rpc("SetAllCompleted", args);
+const DeleteTodo = (args) => rpc("DeleteTodo", args);
+const ClearCompleted = () => rpc("ClearCompleted");
 
 const root = document.querySelector('[data-gothic-root="app"]');
 let model = mergeDevState(readState("app"), readDevState("app"));
@@ -339,7 +339,7 @@ function update(m, msg) {
     return [m, async () => {
   let err = null;
   try {
-    err = await SetTodoTitle(id, title);
+    err = await SetTodoTitle({tag: "SetTodoTitleArgs", ID: id, Title: title});
   } catch (__gothicErr7) {
     err = __gothicErr7;
   }

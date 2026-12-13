@@ -24,11 +24,11 @@ func (baseModel) View() gothic.Component {
 
 func TestScopeIsolatesProcedures(t *testing.T) {
 	s := NewServer(WithLogger(testLogger()))
-	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "root", nil
 	})
 	admin := s.Scope("/admin")
-	admin.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(admin, "Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "admin", nil
 	})
 	ts := gothicest.NewTestServer(t, s)
@@ -108,7 +108,7 @@ func TestNestedScopes(t *testing.T) {
 	s := NewServer(WithLogger(testLogger()))
 	api := s.Scope("/api")
 	v1 := api.Scope("/v1")
-	v1.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(v1, "Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "v1", nil
 	})
 	ts := gothicest.NewTestServer(t, s)

@@ -38,7 +38,7 @@ func TestUseMiddlewareCoversFrameworkPaths(t *testing.T) {
 		})
 	})
 	gothic.RegisterModule(gothic.ModulesPrefix+"mw.js", []byte("export const x = 1;\n"))
-	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "pong", nil
 	})
 	ts := gothicest.NewTestServer(t, s)
@@ -54,7 +54,7 @@ func TestUseMiddlewareCoversFrameworkPaths(t *testing.T) {
 
 func TestRPCRequiresJSONContentType(t *testing.T) {
 	s := NewServer(WithLogger(testLogger()))
-	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "pong", nil
 	})
 	ts := gothicest.NewTestServer(t, s)
@@ -74,7 +74,7 @@ func TestRPCRequiresJSONContentType(t *testing.T) {
 
 func TestRPCCrossOriginRejected(t *testing.T) {
 	s := NewServer(WithLogger(testLogger()))
-	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "pong", nil
 	})
 	ts := gothicest.NewTestServer(t, s)
@@ -106,7 +106,7 @@ func TestRPCCrossOriginRejected(t *testing.T) {
 
 func TestRPCBodyLimit(t *testing.T) {
 	s := NewServer(WithLogger(testLogger()), WithMaxBodyBytes(8))
-	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "pong", nil
 	})
 	ts := gothicest.NewTestServer(t, s)
@@ -120,10 +120,10 @@ func TestRPCBodyLimit(t *testing.T) {
 
 func TestTypedProcedureError(t *testing.T) {
 	s := NewServer(WithLogger(testLogger()))
-	s.RegisterProcedure("Create", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Create", func(ctx context.Context, body []byte) (any, error) {
 		return nil, gothic.Invalid("validation_failed", "check the form", map[string]string{"title": "required"})
 	})
-	s.RegisterProcedure("Boom", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Boom", func(ctx context.Context, body []byte) (any, error) {
 		return nil, io.ErrUnexpectedEOF
 	})
 	ts := gothicest.NewTestServer(t, s)
@@ -247,7 +247,7 @@ func TestPanicRecovery(t *testing.T) {
 	s.Get("/boom", func(w http.ResponseWriter, r *http.Request) {
 		panic("kaboom")
 	})
-	s.RegisterProcedure("Boom", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Boom", func(ctx context.Context, body []byte) (any, error) {
 		panic("kaboom")
 	})
 	ts := gothicest.NewTestServer(t, s)
@@ -291,7 +291,7 @@ func TestUseAfterFirstRequest(t *testing.T) {
 
 func TestRPCTrustedProxyOrigin(t *testing.T) {
 	s := NewServer(WithLogger(testLogger()), WithTrustedProxies("127.0.0.1/32", "::1/128"))
-	s.RegisterProcedure("Ping", func(ctx context.Context, body []byte) (any, error) {
+	registerBody(s, "Ping", func(ctx context.Context, body []byte) (any, error) {
 		return "pong", nil
 	})
 	ts := gothicest.NewTestServer(t, s)

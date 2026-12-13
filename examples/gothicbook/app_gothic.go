@@ -2344,8 +2344,11 @@ func init() {
 
 // RegisterProcedures registers the declared procedures with reg.
 func RegisterProcedures(reg gothic.ProcedureRegistrar, impl Procedures) {
-	reg.RegisterProcedure("Increment", func(ctx context.Context, body []byte) (any, error) {
-		return impl.Increment(ctx)
+	reg.RegisterProcedure(gothic.Procedure{
+		Name: "Increment",
+		Run: func(ctx context.Context, args any) (any, error) {
+			return impl.Increment(ctx)
+		},
 	})
 }
 

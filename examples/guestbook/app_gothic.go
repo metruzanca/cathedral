@@ -215,16 +215,22 @@ func init() {
 
 // RegisterProcedures registers the declared procedures with reg.
 func RegisterProcedures(reg gothic.ProcedureRegistrar, impl Procedures) {
-	reg.RegisterProcedure("Post", func(ctx context.Context, body []byte) (any, error) {
-		var arg0 string
-		if err := gothic.UnmarshalArgs(body, &arg0); err != nil {
-			return nil, err
-		}
-		return impl.Post(ctx, arg0)
+	reg.RegisterProcedure(gothic.Procedure{
+		Name: "Post",
+		Bind: func(body []byte) (any, error) {
+			var args string
+			if err := gothic.UnmarshalArg(body, &args); err != nil {
+				return nil, err
+			}
+			return &args, nil
+		},
+		Run: func(ctx context.Context, args any) (any, error) {
+			return impl.Post(ctx, *(args.(*string)))
+		},
 	})
 }
 
 // Post is the client-side stub for the Post procedure.
-func Post(text string) (Message, error) {
+func Post(args string) (Message, error) {
 	panic("gothic: Post is a client-only procedure")
 }

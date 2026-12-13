@@ -1,4 +1,4 @@
-//go:generate go run ../../cmd/gothic generate .
+//go:generate go run github.com/metruzanca/gothic/cmd/gothic generate .
 
 package main
 

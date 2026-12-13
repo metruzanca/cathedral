@@ -93,11 +93,16 @@ type LocationChanged struct {
 	Hash  string
 }
 
+type SetTodoTitleArgs struct {
+	ID    int64
+	Title string
+}
+
 type Procedures interface {
 	gothic.RPCService
 	ListTodos(ctx context.Context) (TodoData, error)
 	AddTodo(ctx context.Context, title string) error
-	SetTodoTitle(ctx context.Context, id int64, title string) error
+	SetTodoTitle(ctx context.Context, args SetTodoTitleArgs) error
 	ToggleTodo(ctx context.Context, id int64) error
 	SetAllCompleted(ctx context.Context, completed bool) error
 	DeleteTodo(ctx context.Context, id int64) error
@@ -185,7 +190,7 @@ func (m Model) Update(msg gothic.Msg) (gothic.Model, gothic.Cmd) {
 			}
 		}
 		return m, func() gothic.Msg {
-			err := SetTodoTitle(id, title)
+			err := SetTodoTitle(SetTodoTitleArgs{ID: id, Title: title})
 			if err != nil {
 				return TodoFailed{Message: err.Error()}
 			}

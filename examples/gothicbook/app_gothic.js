@@ -3,7 +3,7 @@
 import { attr, classToggle, entries, focus, ifBlock, len, list, on, px, readState, scroll, rpc, routeParams, text, virtualRowsWindow, virtualVariableWindow, virtualWindow, mergeDevState, readDevState, writeDevState } from "../runtime.js";
 import { mountCombobox, createCombobox } from "./ui_gothic.js";
 
-const Increment = (...args) => rpc("Increment", ...args);
+const Increment = () => rpc("Increment");
 
 const root = document.querySelector('[data-gothic-root="app"]');
 let model = mergeDevState(readState("app"), readDevState("app"));

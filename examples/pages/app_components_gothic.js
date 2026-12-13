@@ -12,7 +12,7 @@ function readComponentState(root) {
   try { return JSON.parse(el.textContent || 'null'); } catch (_) { return null; }
 }
 
-const Greeting = (...args) => rpc("Greeting", ...args);
+const Greeting = (args) => rpc("Greeting", args);
 
 const INITIAL_HomePage = {"Draft":""};
 

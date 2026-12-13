@@ -908,28 +908,37 @@ func init() {
 
 // RegisterProcedures registers the declared procedures with reg.
 func RegisterProcedures(reg gothic.ProcedureRegistrar, impl Procedures) {
-	reg.RegisterProcedure("Greeting", func(ctx context.Context, body []byte) (any, error) {
-		var arg0 string
-		if err := gothic.UnmarshalArgs(body, &arg0); err != nil {
-			return nil, err
-		}
-		return impl.Greeting(ctx, arg0)
+	reg.RegisterProcedure(gothic.Procedure{
+		Name: "Greeting",
+		Bind: func(body []byte) (any, error) {
+			var args string
+			if err := gothic.UnmarshalArg(body, &args); err != nil {
+				return nil, err
+			}
+			return &args, nil
+		},
+		Run: func(ctx context.Context, args any) (any, error) {
+			return impl.Greeting(ctx, *(args.(*string)))
+		},
 	})
 }
 
 // Greeting is the client-side stub for the Greeting procedure.
-func Greeting(name string) (string, error) {
+func Greeting(args string) (string, error) {
 	panic("gothic: Greeting is a client-only procedure")
 }
 
 // RegisterComponentLoaders registers server loaders for stateful components.
 func RegisterComponentLoaders(reg gothic.ProcedureRegistrar) {
-	reg.RegisterProcedure("__gothic_load_CounterPage", func(ctx context.Context, body []byte) (any, error) {
-		var model CounterModel
-		loaded, err := model.Load(ctx, gothic.Request(ctx))
-		if err != nil {
-			return nil, err
-		}
-		return loaded, nil
+	reg.RegisterProcedure(gothic.Procedure{
+		Name: "__gothic_load_CounterPage",
+		Run: func(ctx context.Context, args any) (any, error) {
+			var model CounterModel
+			loaded, err := model.Load(ctx, gothic.Request(ctx))
+			if err != nil {
+				return nil, err
+			}
+			return loaded, nil
+		},
 	})
 }

@@ -3,7 +3,7 @@ module github.com/metruzanca/cathedral/examples/gothicbook
 go 1.26.0
 
 require (
-	github.com/metruzanca/gothic v0.5.1-0.20261212173814-247db12cab79
+	github.com/metruzanca/gothic v0.5.1-0.20261213013120-936450db43e6
 	github.com/metruzanca/gothic/ui v0.4.0
 )
 
