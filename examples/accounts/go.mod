@@ -3,7 +3,7 @@ module github.com/metruzanca/cathedral/examples/accounts
 go 1.26.0
 
 require (
-	github.com/metruzanca/gothic v0.5.1-0.20261213154914-ea289123eca4
+	github.com/metruzanca/gothic v0.5.1-0.20261213175936-9c7067b1c1ff
 	modernc.org/sqlite v1.61.0
 )
 
@@ -12,6 +12,9 @@ require (
 	go.lsp.dev/jsonrpc2 v1.0.1 // indirect
 	go.lsp.dev/protocol v1.0.1 // indirect
 	go.lsp.dev/uri v1.0.1 // indirect
+	golang.org/x/mod v0.44.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/tools v0.54.0 // indirect
 )
 
 require (
@@ -28,7 +31,7 @@ require (
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
 	golang.org/x/crypto v0.58.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	modernc.org/libc v1.79.0 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect

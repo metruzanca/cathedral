@@ -264,8 +264,9 @@ func (s *Server) handleRPC(w http.ResponseWriter, r *http.Request, path string) 
 		writeErrorJSON(w, gothic.Errorf(http.StatusMethodNotAllowed, "method_not_allowed", "procedure calls require POST"))
 		return
 	}
-	if !IsJSONContentType(r.Header.Get("Content-Type")) {
-		writeErrorJSON(w, gothic.Errorf(http.StatusUnsupportedMediaType, "unsupported_media_type", "expected application/json"))
+	isForm := gothic.IsFormContentType(r.Header.Get("Content-Type"))
+	if !IsJSONContentType(r.Header.Get("Content-Type")) && !isForm {
+		writeErrorJSON(w, gothic.Errorf(http.StatusUnsupportedMediaType, "unsupported_media_type", "expected application/json or a form"))
 		return
 	}
 	if !s.sameOrigin(r) {
@@ -294,22 +295,49 @@ func (s *Server) handleRPC(w http.ResponseWriter, r *http.Request, path string) 
 		writeErrorJSON(w, gothic.BadRequest(err.Error()))
 		return
 	}
+	argBody := body
+	if isForm {
+		argBody, err = gothic.FormArgs(body)
+		if err != nil {
+			s.writeProcedureFailure(w, err, true)
+			return
+		}
+	}
 	var args any
 	if procedure.Bind != nil {
-		args, err = procedure.Bind(body)
+		args, err = procedure.Bind(argBody)
 		if err != nil {
 			s.logError(r, err)
-			writeErrorJSON(w, asError(err))
+			s.writeProcedureFailure(w, err, isForm)
 			return
 		}
 	}
 	result, err := procedure.Run(gothic.WithRequest(r.Context(), r), args)
 	if err != nil {
 		s.logError(r, err)
-		writeErrorJSON(w, asError(err))
+		s.writeProcedureFailure(w, err, isForm)
+		return
+	}
+	if isForm {
+		http.Redirect(w, r, gothic.FormRedirect(r, body), http.StatusSeeOther)
 		return
 	}
 	_ = JSON(w, http.StatusOK, map[string]any{"result": result})
+}
+
+// writeProcedureFailure writes a form failure as text and a JSON failure as the
+// gothic envelope.
+func (s *Server) writeProcedureFailure(w http.ResponseWriter, err error, form bool) {
+	if !form {
+		writeErrorJSON(w, asError(err))
+		return
+	}
+	e := asError(err)
+	status := e.Status
+	if status == 0 {
+		status = http.StatusInternalServerError
+	}
+	http.Error(w, e.Error(), status)
 }
 
 // sameOrigin rejects cross-site procedure calls. Requests without an Origin

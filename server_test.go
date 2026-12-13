@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -197,4 +198,36 @@ func (failingModel) View() gothic.Component {
 	return gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
 		return io.ErrUnexpectedEOF
 	})
+}
+
+type formTextArgs struct {
+	Text string `json:"text"`
+}
+
+func TestProcedureFormRedirect(t *testing.T) {
+	s := NewServer()
+	s.RegisterProcedure(gothic.Procedure{
+		Name: "FormEcho",
+		Bind: func(body []byte) (any, error) {
+			var args formTextArgs
+			if err := gothic.UnmarshalArg(body, &args); err != nil {
+				return nil, err
+			}
+			return &args, nil
+		},
+		Run: func(ctx context.Context, args any) (any, error) {
+			return args.(*formTextArgs).Text, nil
+		},
+	})
+	form := url.Values{"text": {"hi"}, "_redirect": {"/done"}}
+	req := httptest.NewRequest(http.MethodPost, "/_gothic/rpc/FormEcho", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	w := httptest.NewRecorder()
+	s.ServeHTTP(w, req)
+	if w.Code != http.StatusSeeOther {
+		t.Fatalf("status = %d, body = %s", w.Code, w.Body.String())
+	}
+	if got := w.Header().Get("Location"); got != "/done" {
+		t.Fatalf("location = %q, want /done", got)
+	}
 }

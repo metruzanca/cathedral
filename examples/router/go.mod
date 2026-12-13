@@ -3,7 +3,7 @@ module github.com/metruzanca/cathedral/examples/router
 go 1.26.0
 
 require (
-	github.com/metruzanca/gothic v0.5.1-0.20261213154914-ea289123eca4
+	github.com/metruzanca/gothic v0.5.1-0.20261213175936-9c7067b1c1ff
 	github.com/metruzanca/gothic/browser v0.1.0
 )
 
@@ -12,6 +12,9 @@ require (
 	go.lsp.dev/jsonrpc2 v1.0.1 // indirect
 	go.lsp.dev/protocol v1.0.1 // indirect
 	go.lsp.dev/uri v1.0.1 // indirect
+	golang.org/x/mod v0.44.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/tools v0.54.0 // indirect
 )
 
 require (
