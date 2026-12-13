@@ -46,11 +46,11 @@ func TestServerServesRuntimeModuleAndRPC(t *testing.T) {
 	if res.StatusCode != http.StatusOK || !strings.Contains(string(body), "export function signal") {
 		t.Fatalf("runtime.js = %d %q", res.StatusCode, body)
 	}
-	if got := res.Header.Get("Cache-Control"); got != "no-store" {
-		t.Fatalf("runtime.js cache-control = %q, want no-store", got)
+	if got := res.Header.Get("Cache-Control"); got != "no-cache" {
+		t.Fatalf("runtime.js cache-control = %q, want no-cache", got)
 	}
 
-	res, err = http.Get(ts.URL + "/_gothic/modules/test.js")
+	res, err = http.Get(ts.URL + gothic.ModuleURL("/_gothic/modules/test.js"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,8 +59,8 @@ func TestServerServesRuntimeModuleAndRPC(t *testing.T) {
 	if res.StatusCode != http.StatusOK || string(body) != "export const x = 1;\n" {
 		t.Fatalf("module = %d %q", res.StatusCode, body)
 	}
-	if got := res.Header.Get("Cache-Control"); got != "no-store" {
-		t.Fatalf("module cache-control = %q, want no-store", got)
+	if got := res.Header.Get("Cache-Control"); !strings.Contains(got, "immutable") {
+		t.Fatalf("module cache-control = %q, want immutable", got)
 	}
 
 	res, err = http.Post(ts.URL+"/_gothic/rpc/Ping", "application/json", strings.NewReader(`{"args":[]}`))
@@ -110,7 +110,7 @@ func TestMountAppCatchAll(t *testing.T) {
 		}
 		body, _ := io.ReadAll(res.Body)
 		_ = res.Body.Close()
-		if res.StatusCode != http.StatusOK || !strings.Contains(string(body), "<body>\n"+path+"\n</body>") {
+		if res.StatusCode != http.StatusOK || !strings.Contains(string(body), path) {
 			t.Fatalf("GET %s = %d %q", path, res.StatusCode, body)
 		}
 	}

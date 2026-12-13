@@ -57,14 +57,14 @@ func TestGuestbookEmptyState(t *testing.T) {
 		`<p>No messages yet.</p>`,
 		`data-gothic-on="0 1"`,
 		`data-gothic-on="2"`,
-		`/_gothic/modules/app_gothic.js`,
+		gothic.ModuleURL("/_gothic/modules/app_gothic.js"),
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("SSR missing %q\n\n%s", want, html)
 		}
 	}
 
-	js := get(t, ts.URL+"/_gothic/modules/app_gothic.js")
+	js := get(t, ts.URL+gothic.ModuleURL("/_gothic/modules/app_gothic.js"))
 	for _, want := range []string{
 		`dispatch({tag: "DraftChanged", Text: event.target.value})`,
 		`if (event.key === "Enter") dispatch({tag: "PostClicked"});`,

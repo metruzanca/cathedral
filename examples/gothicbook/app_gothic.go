@@ -215,7 +215,7 @@ func App(model Model) gothic.Component {
 			_, err := io.WriteString(w, s)
 			return err
 		}
-		stateJSON, err := json.Marshal(model)
+		stateJSON, err := json.Marshal(gothic.StateOf(model))
 		if err != nil {
 			return err
 		}
@@ -2323,7 +2323,7 @@ func App(model Model) gothic.Component {
 		if err := write("</div>"); err != nil {
 			return err
 		}
-		if err := write("\n<script type=\"module\" src=\"" + gothic.BasePath(ctx) + "/_gothic/modules/app_gothic.js" + "\"></script>\n"); err != nil {
+		if err := write("\n<script type=\"module\" src=\"" + gothic.BasePath(ctx) + gothic.ModuleURL("/_gothic/modules/app_gothic.js") + "\"></script>\n"); err != nil {
 			return err
 		}
 		return nil

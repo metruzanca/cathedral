@@ -1,6 +1,14 @@
 github.com/go-chi/chi/v5 v5.5.0 h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=
 github.com/go-chi/chi/v5 v5.5.0/go.mod h1:d1IG7GtKPSjPyBP365PH8sAGVHk3qfB/IhjFNRH1wWM=
-github.com/metruzanca/gothic v0.5.1-0.20261213013120-936450db43e6 h1:HbOLntXHcp6QLT7esSHggPnr/h1dDd+ZEWWSh7IWhzM=
-github.com/metruzanca/gothic v0.5.1-0.20261213013120-936450db43e6/go.mod h1:TOYOplwohP3Nm26+/Wt7XMJJx4YuQ+87W8tR9Z9L6No=
+github.com/go-json-experiment/json v0.0.0-20260623181947-01eb4420fa68 h1:KZaTBSyshWX3MP5jukJcNSuXDQTO+rNpt0J564dX/eg=
+github.com/go-json-experiment/json v0.0.0-20260623181947-01eb4420fa68/go.mod h1:tphK2c80bpPhMOI4v6bIc2xWywPfbqi1Z06+RcrMkDg=
+github.com/metruzanca/gothic v0.5.1-0.20261213154914-ea289123eca4 h1:MS6B7CEFrx1QRotfiR/U37HoSUHQuFsn8a5CR/m4WoA=
+github.com/metruzanca/gothic v0.5.1-0.20261213154914-ea289123eca4/go.mod h1:TOYOplwohP3Nm26+/Wt7XMJJx4YuQ+87W8tR9Z9L6No=
 github.com/metruzanca/gothic/virtual v0.1.0 h1:btIHjnk8AxMb9HSImMwYuRnuH95immUOu5tyJPg/VBY=
 github.com/metruzanca/gothic/virtual v0.1.0/go.mod h1:ufuhQyYZE3Y5gXle1lvZd71/HM6DeTStn4a8YU8sEog=
+go.lsp.dev/jsonrpc2 v1.0.1 h1:JZAchpm6RcOuwEOnZ7kF3kA1EpEjdJZ/6rMSfOF3+F4=
+go.lsp.dev/jsonrpc2 v1.0.1/go.mod h1:WN+TesqrPumBmUdsuWyn9DHq3zl4i85L/qG0NLdj8qg=
+go.lsp.dev/protocol v1.0.1 h1:kLWUIk1v/deXxo1D0VO4avjZnfeuZ82mouJgJd/NbdU=
+go.lsp.dev/protocol v1.0.1/go.mod h1:e//i41aEqc9ml32xiNuneUwbjOjuvTA4+uv+AkssJgk=
+go.lsp.dev/uri v1.0.1 h1:ywxJN1UXoQ+v0I9lkoQNMmsm7lub5G9ZG7KXT8YTx30=
+go.lsp.dev/uri v1.0.1/go.mod h1:06a0ghafs4PuqkLsJGUmlgPHw6+kH79edRXjOT/rA8s=

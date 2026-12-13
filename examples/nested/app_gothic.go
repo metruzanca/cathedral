@@ -134,7 +134,7 @@ func App(model Model) gothic.Component {
 			_, err := io.WriteString(w, s)
 			return err
 		}
-		stateJSON, err := json.Marshal(model)
+		stateJSON, err := json.Marshal(gothic.StateOf(model))
 		if err != nil {
 			return err
 		}
@@ -461,7 +461,7 @@ func App(model Model) gothic.Component {
 		if err := write("</main>"); err != nil {
 			return err
 		}
-		if err := write("\n<script type=\"module\" src=\"" + gothic.BasePath(ctx) + "/_gothic/modules/app_gothic.js" + "\"></script>\n"); err != nil {
+		if err := write("\n<script type=\"module\" src=\"" + gothic.BasePath(ctx) + gothic.ModuleURL("/_gothic/modules/app_gothic.js") + "\"></script>\n"); err != nil {
 			return err
 		}
 		return nil
@@ -577,7 +577,7 @@ func __gothicCounterComponent(id string, key string, props CounterProps) gothic.
 	return gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
 		var model CounterModel
 		model, _ = model.Update(gothic.PropsChanged{Initial: true}, props)
-		stateJSON, err := json.Marshal(model)
+		stateJSON, err := json.Marshal(gothic.StateOf(model))
 		if err != nil {
 			return err
 		}
@@ -721,7 +721,7 @@ func __gothicPanelComponent(id string, key string, props PanelProps, children go
 	return gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
 		var model PanelModel
 		model, _ = model.Update(gothic.PropsChanged{Initial: true})
-		stateJSON, err := json.Marshal(model)
+		stateJSON, err := json.Marshal(gothic.StateOf(model))
 		if err != nil {
 			return err
 		}
@@ -880,7 +880,7 @@ func __gothicDashboardComponent(id string, key string, props DashboardProps) got
 	return gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
 		var model DashboardModel
 		model, _ = model.Update(gothic.PropsChanged{Initial: true}, props)
-		stateJSON, err := json.Marshal(model)
+		stateJSON, err := json.Marshal(gothic.StateOf(model))
 		if err != nil {
 			return err
 		}

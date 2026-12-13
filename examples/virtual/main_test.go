@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/metruzanca/gothic"
 )
 
 func testServer(t *testing.T) *httptest.Server {
@@ -56,7 +58,7 @@ func TestVirtualListSSR(t *testing.T) {
 func TestVirtualListModules(t *testing.T) {
 	ts := testServer(t)
 
-	res, err := http.Get(ts.URL + "/_gothic/modules/app_gothic.js")
+	res, err := http.Get(ts.URL + gothic.ModuleURL("/_gothic/modules/app_gothic.js"))
 	if err != nil {
 		t.Fatal(err)
 	}

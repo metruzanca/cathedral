@@ -47,7 +47,7 @@ func TestNestedApp(t *testing.T) {
 		}
 	}
 
-	res, err = http.Get(ts.URL + "/_gothic/modules/app_components_gothic.js")
+	res, err = http.Get(ts.URL + gothic.ModuleURL("/_gothic/modules/app_components_gothic.js"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestNestedApp(t *testing.T) {
 		}
 	}
 
-	res, err = http.Get(ts.URL + "/_gothic/modules/app_gothic.js")
+	res, err = http.Get(ts.URL + gothic.ModuleURL("/_gothic/modules/app_gothic.js"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -33,14 +33,14 @@ func TestComponentsApp(t *testing.T) {
 		`<!--g:text:0:open-->0<!--g:text:0:close-->`,
 		`<li class="history">`,
 		`data-gothic-on="1"`,
-		`/_gothic/modules/app_gothic.js`,
+		gothic.ModuleURL("/_gothic/modules/app_gothic.js"),
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("SSR missing %q\n\n%s", want, html)
 		}
 	}
 
-	res, err = http.Get(ts.URL + "/_gothic/modules/app_gothic.js")
+	res, err = http.Get(ts.URL + gothic.ModuleURL("/_gothic/modules/app_gothic.js"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -76,7 +76,7 @@ func TestPagesGeneratedModules(t *testing.T) {
 	ts := newTestServer(t)
 	defer ts.Close()
 
-	components := get(t, ts.URL+"/_gothic/modules/app_components_gothic.js")
+	components := get(t, ts.URL+gothic.ModuleURL("/_gothic/modules/app_components_gothic.js"))
 	for _, want := range []string{
 		`const Greeting = (args) => rpc("Greeting", args);`,
 		`text = await Greeting(name);`,
@@ -88,7 +88,7 @@ func TestPagesGeneratedModules(t *testing.T) {
 		}
 	}
 
-	app := get(t, ts.URL+"/_gothic/modules/app_gothic.js")
+	app := get(t, ts.URL+gothic.ModuleURL("/_gothic/modules/app_gothic.js"))
 	for _, want := range []string{
 		`ifBlock(root, "0",`,
 		`mountHomePage`,

@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/metruzanca/gothic"
+
 	cathedral "github.com/metruzanca/cathedral"
 )
 
@@ -114,7 +116,7 @@ func TestGothicbookAssetsAndModules(t *testing.T) {
 		}
 	}
 
-	appJS := getPage(t, ts.URL+"/_gothic/modules/app_gothic.js")
+	appJS := getPage(t, ts.URL+gothic.ModuleURL("/_gothic/modules/app_gothic.js"))
 	for _, want := range []string{
 		`from "./ui_gothic.js"`,
 		`mountCombobox`,
@@ -129,7 +131,7 @@ func TestGothicbookAssetsAndModules(t *testing.T) {
 		}
 	}
 
-	uiJS := getPage(t, ts.URL+"/_gothic/modules/ui_gothic.js")
+	uiJS := getPage(t, ts.URL+gothic.ModuleURL("/_gothic/modules/ui_gothic.js"))
 	for _, want := range []string{
 		`export function mountCombobox`,
 		`export function createCombobox`,

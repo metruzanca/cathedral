@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/metruzanca/gothic"
+
 	cathedral "github.com/metruzanca/cathedral"
 )
 
@@ -77,7 +79,7 @@ func TestRouterModule(t *testing.T) {
 	ts := httptest.NewServer(s)
 	defer ts.Close()
 
-	res, err := http.Get(ts.URL + "/_gothic/modules/app_gothic.js")
+	res, err := http.Get(ts.URL + gothic.ModuleURL("/_gothic/modules/app_gothic.js"))
 	if err != nil {
 		t.Fatal(err)
 	}

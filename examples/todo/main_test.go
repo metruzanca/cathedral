@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/metruzanca/gothic"
+
 	cathedral "github.com/metruzanca/cathedral"
 )
 
@@ -76,14 +78,14 @@ func TestTodoApp(t *testing.T) {
 		t.Fatalf("css response is not TodoMVC CSS")
 	}
 
-	res, err = http.Get(ts.URL + "/_gothic/modules/app_gothic.js")
+	res, err = http.Get(ts.URL + gothic.ModuleURL("/_gothic/modules/app_gothic.js"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	js, _ := io.ReadAll(res.Body)
 	_ = res.Body.Close()
 	for _, want := range []string{
-		`import { attr, classToggle, entries, focus, ifBlock, len, list, on, px, readState, scroll, rpc, routeParams, text, virtualRowsWindow, virtualVariableWindow, virtualWindow, mergeDevState, readDevState, writeDevState }`,
+		`import { attr, classToggle, entries, focus, ifBlock, len, list, on, px, readState, scroll, rpc, routeParams, routeBuild, text, virtualRowsWindow, virtualVariableWindow, virtualWindow, mergeDevState, readDevState, writeDevState }`,
 		`window.addEventListener("popstate"`,
 		`{tag: "LocationChanged", Path: window.location.pathname, Query: window.location.search, Hash: window.location.hash}`,
 		`list(root, "0", (todo, __i0) => {`,

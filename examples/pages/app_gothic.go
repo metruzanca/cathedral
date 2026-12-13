@@ -140,7 +140,7 @@ func App(model Model) gothic.Component {
 			_, err := io.WriteString(w, s)
 			return err
 		}
-		stateJSON, err := json.Marshal(model)
+		stateJSON, err := json.Marshal(gothic.StateOf(model))
 		if err != nil {
 			return err
 		}
@@ -381,7 +381,7 @@ func App(model Model) gothic.Component {
 		if err := write("</main>"); err != nil {
 			return err
 		}
-		if err := write("\n<script type=\"module\" src=\"" + gothic.BasePath(ctx) + "/_gothic/modules/app_gothic.js" + "\"></script>\n"); err != nil {
+		if err := write("\n<script type=\"module\" src=\"" + gothic.BasePath(ctx) + gothic.ModuleURL("/_gothic/modules/app_gothic.js") + "\"></script>\n"); err != nil {
 			return err
 		}
 		return nil
@@ -502,7 +502,7 @@ func __gothicHomePageView(model HomeModel) gothic.Component {
 func __gothicHomePageComponent(id string, key string) gothic.Component {
 	return gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
 		var model HomeModel
-		stateJSON, err := json.Marshal(model)
+		stateJSON, err := json.Marshal(gothic.StateOf(model))
 		if err != nil {
 			return err
 		}
@@ -689,7 +689,7 @@ func __gothicCounterPageComponent(id string, key string) gothic.Component {
 		if err != nil {
 			return err
 		}
-		stateJSON, err := json.Marshal(model)
+		stateJSON, err := json.Marshal(gothic.StateOf(model))
 		if err != nil {
 			return err
 		}
@@ -848,7 +848,7 @@ func __gothicProfilePageView(model ProfileModel) gothic.Component {
 func __gothicProfilePageComponent(id string, key string) gothic.Component {
 	return gothic.ComponentFunc(func(ctx context.Context, w io.Writer) error {
 		var model ProfileModel
-		stateJSON, err := json.Marshal(model)
+		stateJSON, err := json.Marshal(gothic.StateOf(model))
 		if err != nil {
 			return err
 		}
