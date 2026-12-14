@@ -95,7 +95,7 @@ func TestGuestbookPost(t *testing.T) {
 	html := get(t, ts.URL+"/")
 	for _, want := range []string{
 		`"Messages":[{"Text":"hello"}]`,
-		`<li data-gothic-key="0">`,
+		`<li data-gothic-scope="item" data-gothic-key="0">`,
 		`<!--g:text:0:open-->hello<!--g:text:0:close-->`,
 	} {
 		if !strings.Contains(html, want) {

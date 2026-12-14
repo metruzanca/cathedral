@@ -29,13 +29,12 @@ TodoMVC CSS is vendored in `style.css`.
   `AddTodo`, `SetTodoTitle`, `ToggleTodo`, `SetAllCompleted`, `DeleteTodo`,
   `ClearCompleted`, and `ListTodos`.
 - Command closures in `Update`.
-- Keyed list reconciliation with `key={ todo.ID }`.
-- A separate `TodoItem` component file with a props struct.
-- Dynamic `value={ ... }` and `checked={ ... }` attributes.
-- `class:completed`, `class:editing`, `class:hidden`, and `class:selected`
-  toggles.
-- `focus={ editing }` for inline editing.
-- `onenter` and `onescape` key shortcuts.
+- Keyed list reconciliation with `html.Keyed(todo.ID, ...)`.
+- A separate `TodoItem` Go component file with a props struct.
+- Dynamic `html.Value` and `html.Checked` attributes.
+- `html.ClassIf` toggles for completed, editing, hidden, and selected.
+- `html.Focus` for inline editing.
+- `html.OnEnter` and `html.OnEscape` key shortcuts.
 - Path-based routing through `LocationChanged` and `route` links.
 
 ## Behavior

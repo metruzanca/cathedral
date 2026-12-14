@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/metruzanca/gothic"
+	"github.com/metruzanca/gothic/html"
 )
 
 type Message struct {
@@ -62,22 +63,35 @@ func (m Model) Update(msg gothic.Msg) (gothic.Model, gothic.Cmd) {
 	return m, nil
 }
 
-view Entry(props EntryProps) {
-	<li>{ props.Item.Text }</li>
+func (m Model) View() gothic.Component {
+	return App(m)
 }
 
-view App(model Model) {
-	<div class="app">
-		<input value={ model.Draft } oninput={ DraftChanged{Text: event.target.value} } onenter={ PostClicked{} } placeholder="Leave a message" />
-		<button onclick={ PostClicked{} }>Post</button>
-		if len(model.Messages) == 0 {
-			<p>No messages yet.</p>
-		} else {
-			<ul>
-				for i, message := range model.Messages {
-					<Entry key={ i } item={ message } />
-				}
-			</ul>
-		}
-	</div>
+func Entry(props EntryProps) gothic.Component {
+	return html.Li(nil, html.Text(props.Item.Text))
+}
+
+func App(model Model) gothic.Component {
+	return html.Div(
+		html.Attrs{html.Class("app")},
+		html.Input(html.Attrs{
+			html.Value(model.Draft),
+			html.OnInput(func(e gothic.Event) gothic.Msg {
+				return DraftChanged{Text: e.TargetValue()}
+			}),
+			html.OnEnter(PostClicked{}),
+			html.Attr("placeholder", "Leave a message"),
+		}),
+		html.Button(html.Attrs{
+			html.OnClick(PostClicked{}),
+		}, html.Static("Post")),
+		html.If(len(model.Messages) == 0,
+			html.P(nil, html.Static("No messages yet.")),
+			html.Ul(nil,
+				html.For(model.Messages, func(message Message, i int) gothic.Component {
+					return html.Keyed(i, Entry(EntryProps{Item: message}))
+				}),
+			),
+		),
+	)
 }

@@ -14,13 +14,13 @@ Open <http://localhost:8080>. Set `PORT` to change the port.
 
 ## What it shows
 
-- `value={ model.Draft }` with `oninput` and `event.target.value`.
-- `onenter` to post from the keyboard.
+- `html.Value(model.Draft)` with `html.OnInput` and `e.TargetValue()`.
+- `html.OnEnter` to post from the keyboard.
 - A command closure that calls the `Post` procedure and turns the result into a
   message.
-- An empty state through `if` / `else`.
-- A keyed `for` list over a slice of structs.
-- A pure `Entry` component with a props struct.
+- An empty state through `html.If`.
+- A keyed `html.For` list over a slice of structs.
+- A pure `Entry` Go component with a props struct.
 - Request-scoped models through `gothic.NewAppFunc`.
 
 Messages live in memory behind a mutex and every visitor shares the list. They

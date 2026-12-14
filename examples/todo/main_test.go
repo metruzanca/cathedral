@@ -50,12 +50,12 @@ func TestTodoApp(t *testing.T) {
 		`class="todoapp"`,
 		`"Todos":[{"ID":1,"Title":"write tests","Completed":false},{"ID":2,"Title":"ship it","Completed":false}]`,
 		`data-gothic-key="1"`,
-		`data-gothic-attr-3="checked"`,
-		`data-gothic-class-1="completed"`,
+		`data-gothic-attr-1="checked"`,
+		`data-gothic-class-0="completed"`,
 		`<!--g:if:0:open-->`,
 		`<!--g:if:1:open-->`,
-		`<!--g:if:2:open-->`,
-		`<!--g:if:2:else-->`,
+		`<!--g:if:0:open-->`,
+		`<!--g:if:0:else-->`,
 		`class="new-todo"`,
 		`data-gothic-on="0 1"`,
 	} {
@@ -88,9 +88,9 @@ func TestTodoApp(t *testing.T) {
 		`import { attr, classToggle, entries, focus, ifBlock, len, list, on, px, readState, scroll, rpc, routeParams, routeBuild, visitClick, text, virtualRowsWindow, virtualVariableWindow, virtualWindow, mergeDevState, readDevState, writeDevState }`,
 		`window.addEventListener("popstate"`,
 		`{tag: "LocationChanged", Path: window.location.pathname, Query: window.location.search, Hash: window.location.hash}`,
-		`list(root, "0", (todo, __i0) => {`,
-		`ifBlock(node, "2",`,
-		`(todo, __i0) => String(todo.ID)`,
+		`list(root, "0", (todo, i) => {`,
+		`ifBlock(node, "0",`,
+		`(todo, i) => String(todo.ID)`,
 		`event.key === "Enter"`,
 		`event.key === "Escape"`,
 		`await AddTodo(title)`,
@@ -231,7 +231,7 @@ func TestTodoConditionalRendering(t *testing.T) {
 	editing.EditText = "draft title"
 	html = render(editing)
 	for _, want := range []string{
-		`<!--g:if:2:then-->`,
+		`<!--g:if:0:then-->`,
 		`class="edit"`,
 		`value="draft title"`,
 	} {
