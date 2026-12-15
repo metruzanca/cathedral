@@ -10,3 +10,7 @@ examples/gothicbook/gothicbook
 examples/guestbook/guestbook
 examples/todo/todo
 *.db
+
+# local multi-repo workspace
+go.work
+go.work.sum

@@ -9,9 +9,6 @@ require (
 
 require (
 	github.com/go-json-experiment/json v0.0.0-20260623181947-01eb4420fa68 // indirect
-	go.lsp.dev/jsonrpc2 v1.0.1 // indirect
-	go.lsp.dev/protocol v1.0.1 // indirect
-	go.lsp.dev/uri v1.0.1 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/tools v0.54.0 // indirect
@@ -31,5 +28,3 @@ require (
 )
 
 tool github.com/metruzanca/gothic/cmd/gothic
-
-replace github.com/metruzanca/gothic => ../gothic
