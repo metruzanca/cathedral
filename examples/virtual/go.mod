@@ -25,3 +25,5 @@ require (
 replace github.com/metruzanca/cathedral => ../..
 
 tool github.com/metruzanca/gothic/cmd/gothic
+
+replace github.com/metruzanca/gothic => ../../../gothic

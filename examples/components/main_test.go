@@ -32,7 +32,7 @@ func TestComponentsApp(t *testing.T) {
 		`<p class="count">`,
 		`<!--g:text:0:open-->0<!--g:text:0:close-->`,
 		`<li class="history">`,
-		`data-gothic-on="1"`,
+		`data-gothic-on="0"`,
 		gothic.ModuleURL("/_gothic/modules/app_gothic.js"),
 	} {
 		if !strings.Contains(html, want) {
@@ -48,7 +48,7 @@ func TestComponentsApp(t *testing.T) {
 	_ = res.Body.Close()
 	for _, want := range []string{
 		`text(root, "0", (model.Count));`,
-		`on(node, "1", "click", (event) => dispatch({tag: "RepeatClicked", Text: (item)}));`,
+		`on(node, "0", "click", (event) => dispatch({tag: "RepeatClicked", Text: (item)}));`,
 		`(m.History = m.History || []).push(msg.Text);`,
 	} {
 		if !strings.Contains(string(js), want) {
