@@ -10,7 +10,10 @@ func HistoryItem(props HistoryItemProps) gothic.Component {
 		html.Attrs{html.Class("history")},
 		html.Text(props.Text),
 		html.Button(
-			html.Attrs{html.Class("repeat"), html.OnClick(RepeatClicked(props))},
+			html.Attrs{
+				html.Class("repeat"),
+				html.OnClick(RepeatClicked{Text: props.Text}), //nolint:staticcheck // keep struct literal for gothic
+			},
 			html.Static("repeat"),
 		),
 	)

@@ -21,19 +21,19 @@ func RegisterProcedures(reg gothic.ProcedureRegistrar, impl Procedures) {
 	reg.RegisterProcedure(gothic.Procedure{
 		Name: "Post",
 		Bind: func(body []byte) (any, error) {
-			var args string
-			if err := gothic.UnmarshalArg(body, &args); err != nil {
+			var arg0 string
+			if err := gothic.UnmarshalArgs(body, &arg0); err != nil {
 				return nil, err
 			}
-			return &args, nil
+			return []any{arg0}, nil
 		},
 		Run: func(ctx context.Context, args any) (any, error) {
-			return impl.Post(ctx, *(args.(*string)))
+			return impl.Post(ctx, args.([]any)[0].(string))
 		},
 	})
 }
 
 // Post is the client-side stub for the Post procedure.
-func Post(args string) (Message, error) {
+func Post(arg0 string) (Message, error) {
 	panic("gothic: Post is a client-only procedure")
 }

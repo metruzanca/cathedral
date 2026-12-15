@@ -28,20 +28,20 @@ func RegisterProcedures(reg gothic.ProcedureRegistrar, impl Procedures) {
 	reg.RegisterProcedure(gothic.Procedure{
 		Name: "Greeting",
 		Bind: func(body []byte) (any, error) {
-			var args string
-			if err := gothic.UnmarshalArg(body, &args); err != nil {
+			var arg0 string
+			if err := gothic.UnmarshalArgs(body, &arg0); err != nil {
 				return nil, err
 			}
-			return &args, nil
+			return []any{arg0}, nil
 		},
 		Run: func(ctx context.Context, args any) (any, error) {
-			return impl.Greeting(ctx, *(args.(*string)))
+			return impl.Greeting(ctx, args.([]any)[0].(string))
 		},
 	})
 }
 
 // Greeting is the client-side stub for the Greeting procedure.
-func Greeting(args string) (string, error) {
+func Greeting(arg0 string) (string, error) {
 	panic("gothic: Greeting is a client-only procedure")
 }
 
