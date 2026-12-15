@@ -6,7 +6,7 @@ require (
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/metruzanca/cathedral v0.0.0-00010101000000-000000000000
 	github.com/metruzanca/cathedral/session v0.0.0
-	github.com/metruzanca/gothic v0.5.1-0.20261213175936-9c7067b1c1ff
+	github.com/metruzanca/gothic v0.6.0
 	golang.org/x/crypto v0.58.0
 	golang.org/x/oauth2 v0.38.0
 	modernc.org/sqlite v1.61.0
