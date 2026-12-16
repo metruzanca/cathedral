@@ -1,3 +1,9 @@
+> **Archived:** Cathedral is no longer maintained. Gothic examples now live in
+> <https://github.com/metruzanca/gothic/tree/main/examples>, and the Laravel Go
+> adapter lives in
+> <https://github.com/metruzanca/gothic/tree/main/laravel>. Existing pinned
+> versions remain available through Go.
+
 # Cathedral
 
 Cathedral is the reference host for [gothic](https://github.com/metruzanca/gothic).
