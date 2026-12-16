@@ -63,15 +63,11 @@ func (m Model) Update(msg gothic.Msg) (gothic.Model, gothic.Cmd) {
 	return m, nil
 }
 
-func (m Model) View() gothic.Component {
-	return App(m)
-}
-
 func Entry(props EntryProps) gothic.Component {
 	return html.Li(nil, html.Text(props.Item.Text))
 }
 
-func App(model Model) gothic.Component {
+func (model Model) View() gothic.Component {
 	return html.Div(
 		html.Attrs{html.Class("app")},
 		html.Input(html.Attrs{

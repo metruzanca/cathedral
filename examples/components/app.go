@@ -41,13 +41,11 @@ func (m Model) Update(msg gothic.Msg) (gothic.Model, gothic.Cmd) {
 	return m, nil
 }
 
-func (m Model) View() gothic.Component { return App(m) }
-
 func Status(props StatusProps) gothic.Component {
 	return html.P(html.Attrs{html.Class("count")}, html.Text(props.Count))
 }
 
-func App(model Model) gothic.Component {
+func (model Model) View() gothic.Component {
 	return html.Div(
 		html.Attrs{html.Class("app")},
 		Status(StatusProps{Count: model.Count}),

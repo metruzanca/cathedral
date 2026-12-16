@@ -118,10 +118,6 @@ func (m PanelModel) Update(msg gothic.Msg) (PanelModel, gothic.Cmd) {
 	return m, nil
 }
 
-func (m Model) View() gothic.Component {
-	return App(m)
-}
-
 func Counter(props CounterProps) gothic.Component {
 	return html.IslandProps(CounterModel{}, props)
 }
@@ -174,7 +170,7 @@ func (m DashboardModel) View(props DashboardProps) gothic.Component {
 	)
 }
 
-func App(model Model) gothic.Component {
+func (model Model) View() gothic.Component {
 	return html.Main(
 		html.Attrs{html.Class("app")},
 		html.H1(nil, html.Static("Nested stateful components")),

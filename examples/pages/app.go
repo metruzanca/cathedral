@@ -126,10 +126,6 @@ func (m ProfilePageModel) Update(msg gothic.Msg) (ProfilePageModel, gothic.Cmd) 
 	return m, nil
 }
 
-func (m Model) View() gothic.Component {
-	return App(m)
-}
-
 func HomePage() gothic.Component {
 	return html.Island(HomePageModel{})
 }
@@ -184,7 +180,7 @@ func (m ProfilePageModel) View() gothic.Component {
 	)
 }
 
-func App(model Model) gothic.Component {
+func (model Model) View() gothic.Component {
 	return html.Main(
 		html.Attrs{html.Class("app")},
 		html.Nav(

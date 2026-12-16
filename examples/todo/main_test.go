@@ -189,7 +189,7 @@ func jsonUnmarshal(data []byte, v any) error {
 func TestTodoConditionalRendering(t *testing.T) {
 	render := func(model Model) string {
 		var b bytes.Buffer
-		if err := App(model).Render(context.Background(), &b); err != nil {
+		if err := model.View().Render(context.Background(), &b); err != nil {
 			t.Fatal(err)
 		}
 		return b.String()

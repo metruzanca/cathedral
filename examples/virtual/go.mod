@@ -3,7 +3,7 @@ module github.com/metruzanca/cathedral/examples/virtual
 go 1.26.0
 
 require (
-	github.com/metruzanca/gothic v0.6.0
+	github.com/metruzanca/gothic v0.6.1-0.20261216155753-76e606fe8084
 	github.com/metruzanca/gothic/virtual v0.1.0
 )
 
